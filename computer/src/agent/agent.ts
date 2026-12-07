@@ -21,6 +21,7 @@ import { createTaskTool, type RunChild } from './tools/task.js';
 import { createGroundedSearchTool } from './tools/grounded.js';
 import { createClockTool } from './tools/clock.js';
 import { createImageTools } from './tools/image.js';
+import { createVideoTools } from './tools/video.js';
 import { createFileReaderTool } from './tools/read_file.js';
 import { createDeliverTool } from './tools/deliver.js';
 import { createDownloadLinkTool } from './tools/download-link.js';
@@ -56,7 +57,7 @@ export interface AgentSelection {
 }
 
 /** Tools unavailable to read-only research subagents. */
-const RESEARCH_DENY = new Set(['write', 'edit', 'shell', 'task', 'question', 'import_skill', 'create_bot', 'update_bot', 'message_bot', 'generate_image', 'edit_image', 'install_mcp_server', 'restart_mcp_server', 'deliver']);
+const RESEARCH_DENY = new Set(['write', 'edit', 'shell', 'task', 'question', 'import_skill', 'create_bot', 'update_bot', 'message_bot', 'generate_image', 'edit_image', 'generate_video_clip', 'install_mcp_server', 'restart_mcp_server', 'deliver']);
 
 /** Cross-bot messaging: runner + visible roster. isChief selects the guidance voice. */
 export interface TeamChannel {
@@ -97,7 +98,9 @@ export async function createTriageAgent(
   const imageGuidance =
     'When the user asks for a picture, illustration, logo draft, or any visual, call generate_image — ' +
     'the image appears in chat by itself, so just briefly say what you made. ' +
-    'To change a generated or Library image, call edit_image with its workspace path. ';
+    'To change a generated or Library image, call edit_image with its workspace path. ' +
+    'When the user asks for a video or clip, call generate_video_clip — ' +
+    'the mp4 appears in chat by itself, so just briefly say what you made. ';
   // File guidance: attached images arrive inside the user message — just
   // look at them. Named workspace/Library files go through read_file
   // (images and PDFs understood, text returned directly).
@@ -118,6 +121,9 @@ export async function createTriageAgent(
   // default — each call logs an IMAGE_USAGE line in the transcript for
   // later billing. Research subagents stay text-only.
   tools.push(...createImageTools(opts));
+  // Video generation (BFL FLUX text-to-video, BFL-direct key). Same billing
+  // treatment via VIDEO_USAGE lines. Research subagents stay text-only.
+  tools.push(...createVideoTools(opts));
   // Time: the model is otherwise time-blind — scheduling and "is this
   // from this month?" checks need a clock. Read-only, never gated.
   tools.push(createClockTool(opts));

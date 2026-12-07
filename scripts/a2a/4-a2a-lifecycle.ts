@@ -108,7 +108,7 @@ async function main(): Promise<void> {
   check("extend quotes renewal", !!(r5?.result as any)?.renewal, JSON.stringify(r5?.result ?? r5?.error).slice(0, 120));
   const anchored = await anchorJob(taskId, "life-ext-acc").catch((e: Error) => ({ jobId: "", totalWei: "", error: e.message }));
   const rj = (anchored as any).jobId ?? "";
-  check("renewal job anchored + funded", !!rj, String(rj || (anchored as any).error ?? ""));
+  check("renewal job anchored + funded", !!rj, String(rj || (anchored as any).error || ""));
 
   // 7. end.
   const b5 = await bind("life-end");

@@ -183,12 +183,19 @@ async function startCrewSession(taskId: string, wallet: string): Promise<{ ok: b
       const briefText = task.brief || (isLead ? noBriefLead : noBriefMember);
       const uiBrief = task.brief || (isLead ? uiNoBriefLead : uiNoBriefMember);
       const teamList = roster.map((r) => `${r.name} (${r.title})`).join(', ');
+      const solo = roster.length === 1;
       const text = viaUI
         ? isLead
-          ? `You're hired: ${uiBrief}. Team: ${teamList}. Coordinate them with @mentions and deliver.${isDevTeam && task.brief ? ' Build it, serve it for preview, and deliver when done.' : ''}`
+          ? solo
+            ? `You're hired: ${uiBrief}. You work solo — no teammates, no @mentions. Do the work yourself and deliver.${isDevTeam && task.brief ? ' Build it, serve it for preview, and deliver when done.' : ''}`
+            : `You're hired: ${uiBrief}. Team: ${teamList}. Coordinate them with @mentions and deliver.${isDevTeam && task.brief ? ' Build it, serve it for preview, and deliver when done.' : ''}`
           : `You're ${m.name}, ${m.title}. ${uiBrief}.`
         : isLead
-          ? isDevTeam
+          ? solo
+            ? isDevTeam
+              ? `Rental ${taskId} is now FUNDED and live. Brief: ${briefText}. You work solo: no teammates, no @mentions, do everything yourself. Do not reply conversationally — work until: the app serves 200 on port 5173 AND you ran the deliver tool with task_id "${taskId}" AND shared the download link. Only then write DONE plus a one-line summary.`
+              : `Rental ${taskId} is now FUNDED and live. Brief: ${briefText}. You work solo: no teammates, no @mentions, do everything yourself. Do not reply conversationally — work until the brief's goal is verifiably met, then write DONE plus a one-line summary for the buyer. Only build a site, serve a port, or run the deliver tool if the brief actually asks for it.`
+            : isDevTeam
             ? `Rental ${taskId} is now FUNDED and live. Brief: ${briefText}. Roster: ${teamList}. You lead: split the work across the roster with @mentions and drive it to done. Do not reply conversationally — work until: the app serves 200 on port 5173 AND you ran the deliver tool with task_id "${taskId}" AND shared the download link. Only then write DONE plus a one-line summary.`
             : `Rental ${taskId} is now FUNDED and live. Brief: ${briefText}. Roster: ${teamList}. You lead: triage the brief, split the work across the roster with @mentions and drive it to done. Do not reply conversationally — work until the brief's goal is verifiably met, then write DONE plus a one-line summary for the buyer. Only build a site, serve a port, or run the deliver tool if the brief actually asks for it.`
           : isDevTeam
@@ -475,7 +482,7 @@ export const handler: APIGatewayProxyHandler = async (event) => {
               body: JSON.stringify({
                 ownerId,
                 computerId,
-                secrets: { ...(process.env.MODAL_API_KEY ? { MODAL_API_KEY: process.env.MODAL_API_KEY } : {}), PROVIDER_API_KEY: process.env.PROVIDER_API_KEY ?? '', ...(process.env.ELEVENLABS_API_KEY ? { ELEVENLABS_API_KEY: process.env.ELEVENLABS_API_KEY } : {}) },
+                secrets: { ...(process.env.MODAL_API_KEY ? { MODAL_API_KEY: process.env.MODAL_API_KEY } : {}), PROVIDER_API_KEY: process.env.PROVIDER_API_KEY ?? '', ...(process.env.ELEVENLABS_API_KEY ? { ELEVENLABS_API_KEY: process.env.ELEVENLABS_API_KEY } : {}), ...(process.env.BFL_API_KEY ? { BFL_API_KEY: process.env.BFL_API_KEY } : {}) },
                 usageToken: usageTokenFor(computerId),
                 apiUrl: process.env.COMPUTER_API_URL ?? 'https://example.com',
                 workspace: { bucket: deliveryBucket(), prefix: 'backups/' },
@@ -611,11 +618,18 @@ export const handler: APIGatewayProxyHandler = async (event) => {
       return bad(404, 'no delivery uploaded yet — the crew must run the deliver tool first');
     }
     try {
-      return ok({ url: await mintDeliveryGetUrl(keyTaskId) });
+      // Short link, not the raw presigned URL: long SigV4 query strings get
+      // mangled when an LLM copies them into chat. /rent/d mints fresh at click.
+      const base = (process.env.COMPUTER_API_URL ?? '').replace(/\/+$/, '');
+      return ok({ url: `${base}/rent/d/${keyTaskId}` });
     } catch (e) {
       return bad(500, e instanceof Error ? e.message : 'mint failed');
     }
   }
+
+  // NOTE: public short delivery links live in handleDeliveryRedirect (file end).
+
+  // NOTE: public short delivery links live in handleDeliveryRedirect (file end).
 
   // Workspace backup (VM ↔ S3): usage-token gated, same per-boot token as
   // delivery. The computer pushes incremental file sets on suspend/terminate
@@ -744,6 +758,7 @@ export const handler: APIGatewayProxyHandler = async (event) => {
   // through only when configured (old images).
   const providerKey = process.env.PROVIDER_API_KEY ?? '';
   const modalKey = process.env.MODAL_API_KEY ?? '';
+  const bflKey = process.env.BFL_API_KEY ?? '';
   if (!providerKey) return bad(500, 'server misconfigured: inference keys missing');
 
   // One sandbox per wallet: reuse the buyer's live VM, or resume a suspended
@@ -804,7 +819,7 @@ export const handler: APIGatewayProxyHandler = async (event) => {
 
     const hook = await vmFetch(endpoint, token, '/hooks/run', {
       method: 'POST',
-      body: JSON.stringify({ ownerId, computerId: taskId, secrets: { ...(modalKey ? { MODAL_API_KEY: modalKey } : {}), PROVIDER_API_KEY: providerKey }, usageToken: `crewtopia-${taskId.slice(0, 8)}`, apiUrl: process.env.COMPUTER_API_URL ?? 'https://example.com', workspace: { bucket: deliveryBucket(), prefix: 'backups/' } }),
+      body: JSON.stringify({ ownerId, computerId: taskId, secrets: { ...(modalKey ? { MODAL_API_KEY: modalKey } : {}), PROVIDER_API_KEY: providerKey, ...(bflKey ? { BFL_API_KEY: bflKey } : {}) }, usageToken: `crewtopia-${taskId.slice(0, 8)}`, apiUrl: process.env.COMPUTER_API_URL ?? 'https://example.com', workspace: { bucket: deliveryBucket(), prefix: 'backups/' } }),
     });
     console.log(`[sandbox] hook keys: PROVIDER=${providerKey.length} chars${modalKey ? ` MODAL=${modalKey.length} chars` : ''} -> ${hook.status} ${hook.text.slice(0, 200)}`);
     if (hook.status !== 200 || hook.json?.initialized !== true) {
@@ -886,3 +901,19 @@ export const handler: APIGatewayProxyHandler = async (event) => {
     return bad(500, `sandbox boot failed: ${e instanceof Error ? e.message : String(e)}`);
   }
 };
+
+/** Public short delivery link: 302 to a freshly minted presigned GET. */
+export async function handleDeliveryRedirect(taskId: string): Promise<{ statusCode: number; headers: Record<string, string>; body: string }> {
+  if (!/^[0-9a-fA-F-]{36}$/.test(taskId)) {
+    return { statusCode: 400, headers: { 'Content-Type': 'text/plain' }, body: 'bad task id' };
+  }
+  if (!(await deliveryExists(taskId).catch(() => false))) {
+    return { statusCode: 404, headers: { 'Content-Type': 'text/plain' }, body: 'no delivery for this rental yet' };
+  }
+  try {
+    const url = await mintDeliveryGetUrl(taskId);
+    return { statusCode: 302, headers: { Location: url, 'Cache-Control': 'no-store' }, body: '' };
+  } catch (e) {
+    return { statusCode: 500, headers: { 'Content-Type': 'text/plain' }, body: 'mint failed' };
+  }
+}

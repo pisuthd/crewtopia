@@ -18,7 +18,7 @@ import { anchorAndFund } from "./anchor";
 loadEnv(join(dirname(fileURLToPath(import.meta.url)), ".."));
 
 const BASE = (process.env.API_BASE_URL ?? process.env.A2A_BASE_URL ?? "").replace(/\/+$/, "");
-const API = "https://h9907ecjy9.execute-api.ap-southeast-1.amazonaws.com/prod";
+const API = BASE; // guest link checks hit the same gateway (was: dead pivot-stack URL)
 if (!BASE) throw new Error("need API_BASE_URL");
 const rawKey = process.env.PRIVATE_KEY;
 if (!rawKey) throw new Error("PRIVATE_KEY required in scripts/.env");

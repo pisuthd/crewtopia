@@ -251,6 +251,9 @@ export class CrewtopiaBackendStack extends cdk.Stack {
     rent?.getResource('sandbox')?.addResource('resume').addMethod('POST', new apigateway.LambdaIntegration(appFn));
     rent?.getResource('sandbox')?.addResource('token').addMethod('POST', new apigateway.LambdaIntegration(appFn));
     rent?.getResource('sandbox')?.addResource('status').addMethod('GET', new apigateway.LambdaIntegration(appFn));
+    // Short delivery links (/rent/d/{taskId} → 302 to a fresh presigned GET).
+    // The token never passes through LLM chat, so links can't be mangled.
+    rent?.addResource('d').addResource('{taskId}').addMethod('GET', new apigateway.LambdaIntegration(appFn));
     // Signed sandbox preview (browser-navigable, token-gated): minter is
     // session-authed; the greedy proxy carries the HMAC in query/cookie.
     rent?.addResource('preview').addResource('token').addMethod('POST', new apigateway.LambdaIntegration(appFn));
@@ -318,11 +321,20 @@ export class CrewtopiaBackendStack extends cdk.Stack {
     if (process.env.ELEVENLABS_API_KEY) {
       sandboxFn.addEnvironment('ELEVENLABS_API_KEY', process.env.ELEVENLABS_API_KEY);
     }
+    // VM video tool (FLUX via BFL) reads this at run-hook time.
+    if (process.env.BFL_API_KEY) {
+      sandboxFn.addEnvironment('BFL_API_KEY', process.env.BFL_API_KEY);
+    }
     // Real API base for the VM deliver tool (RestApi URL is stable; override
     // via COMPUTER_API_URL env when deploying anywhere else).
     sandboxFn.addEnvironment(
       'COMPUTER_API_URL',
-      process.env.COMPUTER_API_URL ?? 'https://h9907ecjy9.execute-api.ap-southeast-1.amazonaws.com/prod',
+      process.env.COMPUTER_API_URL ?? 'https://qiaexi0p5k.execute-api.ap-southeast-1.amazonaws.com/prod',
+    );
+    // App fn needs the same public base for short delivery links (/rent/d).
+    appFn.addEnvironment(
+      'COMPUTER_API_URL',
+      process.env.COMPUTER_API_URL ?? 'https://qiaexi0p5k.execute-api.ap-southeast-1.amazonaws.com/prod',
     );
     sandboxFn.addToRolePolicy(
       new cdk.aws_iam.PolicyStatement({
@@ -382,6 +394,9 @@ export class CrewtopiaBackendStack extends cdk.Stack {
     deliveries.grantRead(sandboxFn);
     a2aFn.addEnvironment('DELIVERIES_BUCKET', deliveries.bucketName);
     deliveries.grantRead(a2aFn);
+    // Short delivery links run in appFn (public /rent/d route).
+    appFn.addEnvironment('DELIVERIES_BUCKET', deliveries.bucketName);
+    deliveries.grantRead(appFn);
 
     new cdk.CfnOutput(this, 'ApiUrl', {
       value: api.url,

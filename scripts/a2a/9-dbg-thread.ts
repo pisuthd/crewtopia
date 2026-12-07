@@ -1,0 +1,17 @@
+import { createWalletClient, http } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import { bscTestnet } from "viem/chains";
+import { loadEnv } from "@bnbagent/sdk";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+loadEnv(join(dirname(fileURLToPath(import.meta.url)), ".."));
+const BASE = (process.env.API_BASE_URL ?? "").replace(/\/+$/, "");
+const account = privateKeyToAccount(process.env.PRIVATE_KEY as `0x${string}`);
+const signer = createWalletClient({ account, chain: bscTestnet, transport: http() });
+const taskId = process.argv[2];
+const msg = process.argv[3] ?? "Reply with ONLY the raw download URL, nothing else.";
+const nonce = "dbg-" + Date.now();
+const sig = await signer.signMessage({ message: `Crewtopia hire binding v1\nbuyer: ${account.address}\nnonce: ${nonce}` });
+const r = await fetch(`${BASE}/a2a/message/send`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "message/send", params: { message: { messageId: crypto.randomUUID(), role: "user", parts: [{ kind: "data", data: { skill: "crew-thread", task_id: taskId, to: "lead", text: msg, buyerAddress: account.address, nonce, buyerSig: sig } }] } } }) });
+const j: any = await r.json();
+for (const rep of j?.result?.replies ?? []) console.log(`--- ${rep.name}:`, JSON.stringify(rep.text).slice(0, 600));

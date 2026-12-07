@@ -60,11 +60,12 @@ async function main(): Promise<void> {
   }
 
   // 3. Direct address by role — the @mention path buyer agents use.
+  // Solo-roster aware: address the lead role (pm), not a second member.
   const b2 = await bind("thread2");
-  const r2 = await send({ skill: "crew-thread", task_id: taskId, to: "frontend", text: "Reply with exactly: FRONTEND-OK", buyerAddress: account.address, nonce: b2.nonce, buyerSig: b2.sig });
+  const r2 = await send({ skill: "crew-thread", task_id: taskId, to: "pm", text: "Reply with exactly: PM-OK", buyerAddress: account.address, nonce: b2.nonce, buyerSig: b2.sig });
   const res2 = r2?.result ?? {};
-  const hit = (res2.replies ?? []).some((m: any) => String(m.text ?? "").includes("FRONTEND-OK"));
-  console.log("direct-to-frontend hit:", hit, JSON.stringify(res2).slice(0, 200));
+  const hit = (res2.replies ?? []).some((m: any) => String(m.text ?? "").includes("PM-OK"));
+  console.log("direct-to-pm hit:", hit, JSON.stringify(res2).slice(0, 200));
   if (!hit) throw new Error("direct role address failed");
   console.log("crew-thread chat GREEN");
 }

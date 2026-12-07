@@ -33,7 +33,7 @@ async function main(): Promise<void> {
     process.env.AGENT_DESCRIPTION ??
     "Full product crew for hire: Taylor scopes milestones, Reef builds the dapp, Moss wires the backend. Quotes in U, work secured by ERC-8183 escrow.";
   const baseUrl =
-    process.env.A2A_BASE_URL ?? "https://h9907ecjy9.execute-api.ap-southeast-1.amazonaws.com/prod";
+    process.env.A2A_BASE_URL ?? "https://qiaexi0p5k.execute-api.ap-southeast-1.amazonaws.com/prod";
   const cardUrl = `${baseUrl}/.well-known/teams/${teamId}/agent-card.json`;
 
   const wallet = new EVMWalletProvider({ password, privateKey });

@@ -78,6 +78,11 @@ export function elevenlabsApiKey(): string {
   return process.env.ELEVENLABS_API_KEY ?? drawKey('ELEVENLABS_API_KEY') ?? '';
 }
 
+/** BFL key for FLUX video generation. Env wins, keystore fallback. */
+export function bflApiKey(): string {
+  return process.env.BFL_API_KEY ?? drawKey('BFL_API_KEY') ?? '';
+}
+
 const providerCache = new Map<string, OpenAIProvider>();
 
 /** Drop cached model clients so a key rotation (e.g. /run injection) takes effect. */

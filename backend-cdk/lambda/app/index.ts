@@ -37,6 +37,13 @@ export const handler: APIGatewayProxyHandler = async (event) => {
         ...(r.isBase64Encoded ? { isBase64Encoded: true } : {}),
       };
     }
+    // Short delivery link: taskId-gated, no session (shared in chat like
+    // guest links). Mints a fresh presigned GET at click time.
+    if (event.httpMethod === 'GET' && event.resource === '/rent/d/{taskId}') {
+      const { handleDeliveryRedirect } = await import('../sandbox');
+      const r = await handleDeliveryRedirect(String(event.pathParameters?.taskId ?? ''));
+      return { statusCode: r.statusCode, headers: { ...r.headers, ...CORS }, body: r.body };
+    }
     const ioPrefix = '/rent/io/';
     const ioPath = event.httpMethod !== 'OPTIONS' && event.path.startsWith(ioPrefix)
       ? event.path.slice(ioPrefix.length)

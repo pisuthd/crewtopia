@@ -26,10 +26,10 @@ const cards: TeamCard[] = [
     tagline: 'Turn ideas into short videos with FLUX 3. Create visual content for products, brands, and creative projects.',
     rate: '6 U/hr',
     slug: 'video-crew',
-    shot: '/screenshots/screenshot-7.png',
-    agentId: null,
-    explorerUrl: null,
-    live: false,
+    shot: '/screenshots/screenshot-4.png',
+    agentId: 3208,
+    explorerUrl: 'https://testnet.8004scan.io/agents/bsc-testnet/3208',
+    live: true,
   },
   {
     bot: { color: 'coral', role: 'pm' },
@@ -56,13 +56,13 @@ const cards: TeamCard[] = [
   {
     bot: { color: 'grape', role: 'generator' },
     name: 'Image Crew',
-    tagline: 'Turn ideas into striking visuals with FLUX 3.1 and Meta Muse. Campaigns, brand assets, and social content, ready to post.',
+    tagline: 'Turn ideas into striking visuals with Muse Image. Campaigns, brand assets, and social content, ready to post.',
     rate: '2 U/hr',
     slug: 'image-crew',
-    shot: '/screenshots/screenshot-7.png',
-    agentId: null,
-    explorerUrl: null,
-    live: false,
+    shot: '/screenshots/screenshot-9.png',
+    agentId: 3206,
+    explorerUrl: 'https://testnet.8004scan.io/agents/bsc-testnet/3206',
+    live: true,
   },
 ];
 

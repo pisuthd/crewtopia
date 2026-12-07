@@ -14,13 +14,17 @@ export const GROUNDED_SEARCH_USD_EACH = 0.0025;
 /** Meta voice-transcribe-1.0: $0.18 per audio hour, whole seconds rounded down. */
 export const VOICE_USD_PER_SEC = 0.18 / 3600;
 
+/** BFL FLUX video: varies by resolution/duration — tracked, priced at launch review. */
+export const VIDEO_USD_EACH = 0;
+
 export type UsageKind =
   | 'chat'
   | 'grounded_search'
   | 'voice'
   | 'image'
+  | 'video'
   | 'read_file'
   | 'websearch'
   | 'summarize';
 
-export type UsageUnit = 'tokens' | 'images' | 'seconds' | 'calls' | 'chars';
+export type UsageUnit = 'tokens' | 'images' | 'clips' | 'seconds' | 'calls' | 'chars';

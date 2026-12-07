@@ -5,6 +5,7 @@ import { Download, File as FileIcon, Folder, Globe, Loader2, RefreshCw, SquareTe
 import Hexbot, { type HexbotColor, type HexbotRole } from '../Hexbot';
 import { useSession } from './SessionContext';
 import {
+  deliveryUrl,
   downloadWorkspaceFile,
   getSandboxStatus,
   getSandboxToken,
@@ -61,6 +62,7 @@ export default function BotPanel({ open, onClose, taskId, role, meta, crew }: Bo
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewBusy, setPreviewBusy] = useState(false);
+  const isMediaCrew = crew?.teamId === 'image-crew' || crew?.teamId === 'video-crew';
 
   // Sandbox liveness at a glance (own fetch — decoupled from the thread).
   useEffect(() => {
@@ -278,14 +280,25 @@ export default function BotPanel({ open, onClose, taskId, role, meta, crew }: Bo
                 Open terminal
               </button>
               {termError && <p className="text-xs text-red-600">{termError}</p>}
-              <button
-                onClick={() => void openPreview()}
-                disabled={previewBusy || !sandboxLive}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-wfnavy/15 px-3 py-2.5 text-sm font-semibold text-wfnavy disabled:opacity-40"
-              >
-                {previewBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Globe className="h-4 w-4" />}
-                Open preview
-              </button>
+              {isMediaCrew ? (
+                <a
+                  href={deliveryUrl(taskId)}
+                  download
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-wfnavy px-3 py-2.5 text-sm font-bold text-white hover:opacity-90"
+                >
+                  <Download className="h-4 w-4" />
+                  Download delivery
+                </a>
+              ) : (
+                <button
+                  onClick={() => void openPreview()}
+                  disabled={previewBusy || !sandboxLive}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-wfnavy/15 px-3 py-2.5 text-sm font-semibold text-wfnavy disabled:opacity-40"
+                >
+                  {previewBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Globe className="h-4 w-4" />}
+                  Open preview
+                </button>
+              )}
             </div>
           )}
         </div>

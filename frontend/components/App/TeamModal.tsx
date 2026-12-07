@@ -72,6 +72,8 @@ const BOT_NAME_BY_ROLE: Record<string, string> = {
   concierge: 'Aria',
   scout: 'Finn',
   keeper: 'Dot',
+  generator: 'Reef',
+  director: 'Finn',
 };
 
 /** 1440 → "1d", 10080 → "7d", else "Nm". */

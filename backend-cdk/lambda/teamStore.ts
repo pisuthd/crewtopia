@@ -6,7 +6,7 @@
 import { DynamoDBDocumentClient, DeleteCommand, GetCommand, PutCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DEV_TEAM, TEAM_REGISTRY, type TeamDef } from './pricelist';
-import { ROSTER, customBriefContext, devBrief, voiceBrief, type MemberRole } from './teams';
+import { ROSTER, customBriefContext, devBrief, imageBrief, videoBrief, voiceBrief, type MemberRole } from './teams';
 
 export interface RosterEntry {
   role: string;
@@ -194,7 +194,7 @@ export async function rosterFor(teamId: string | undefined, owner: string | null
   const statik = raw === '' ? DEV_TEAM : (TEAM_REGISTRY[raw] ?? Object.values(TEAM_REGISTRY).find((t) => t.agentName === raw));
   if (statik) {
     const team = statik;
-    const briefFor = team.id === 'voice-crew' ? voiceBrief : devBrief;
+    const briefFor = team.id === 'voice-crew' ? voiceBrief : team.id === 'image-crew' ? imageBrief : team.id === 'video-crew' ? videoBrief : devBrief;
     return ROSTER.filter((m) => (team.memberRoles as string[]).includes(m.role)).map((m) => ({
       role: m.role,
       name: m.name,

@@ -36,17 +36,13 @@ export const DEV_TEAM: TeamDef = {
   agentName: 'crewtopia-dev-crew',
   display: 'Dev Crew',
   description:
-    'Full product crew for rent: PM scopes milestones, frontend builds the dapp, backend wires APIs and data.',
+    'Solo product bot for rent: Taylor scopes the work, builds the dapp, and wires APIs and data.',
   roles: [
-    'PM — spec, milestones, acceptance',
-    'Frontend — dapp build',
-    'Backend — APIs, DB/auth, wiring to contracts & services',
+    'Tech Lead — spec, build, preview, deliver',
   ],
-  memberRoles: ['pm', 'frontend', 'backend'],
+  memberRoles: ['pm'],
   members: [
-    { role: 'pm', name: 'Taylor', title: 'Tech Lead', focus: 'Scope, milestones, task splits, acceptance. Message first.' },
-    { role: 'frontend', name: 'Reef', title: 'Frontend Developer', focus: 'React/Vite/Tailwind UI, serves the dev preview.' },
-    { role: 'backend', name: 'Moss', title: 'Backend Developer', focus: 'APIs, DB/auth, indexing, on-chain wiring.' },
+    { role: 'pm', name: 'Taylor', title: 'Tech Lead', focus: 'Scope, build, serve preview, deliver. Works solo.' },
   ],
   rateUPerHour: '0.01',
   status: 'available',
@@ -75,14 +71,44 @@ export const VOICE_TEAM: TeamDef = {
   agentName: 'crewtopia-voice-crew',
   display: 'Voice Crew',
   description:
-    'Realtime voice concierge with a backstage crew: Aria talks to you live, Finn looks things up, Dot keeps the records.',
-  roles: ['Concierge — live voice', 'Scout — lookup & research', 'Keeper — database & memory'],
-  memberRoles: ['concierge', 'scout', 'keeper'],
+    'Solo realtime voice concierge: Aria talks to you live, looks things up, and keeps the records.',
+  roles: ['Concierge — live voice, lookup, memory'],
+  memberRoles: ['concierge'],
   members: [
-    { role: 'concierge', name: 'Aria', title: 'Concierge', focus: 'Live voice conversation. Greets, listens, answers; pulls Scout/Keeper in via @mentions. Message first.' },
-    { role: 'scout', name: 'Finn', title: 'Scout', focus: 'Fast lookup and research for the concierge. Stays backstage unless asked.' },
-    { role: 'keeper', name: 'Dot', title: 'Keeper', focus: 'Database, files, and memory. Records what matters, recalls on request.' },
+    { role: 'concierge', name: 'Aria', title: 'Concierge', focus: 'Live voice conversation plus lookup and memory. Works solo.' },
   ],
+  rateUPerHour: '0.01',
+  status: 'available',
+};
+
+export const IMAGE_TEAM: TeamDef = {
+  id: 'image-crew',
+  agentName: 'crewtopia-image-crew',
+  display: 'Image Crew',
+  description:
+    'Solo image bot for rent: Reef turns briefs into campaign-ready visuals with Muse Image.',
+  roles: ['Designer — generate, refine, deliver'],
+  memberRoles: ['generator'],
+  members: [
+    { role: 'generator', name: 'Reef', title: 'Designer', focus: 'Text-to-image, edits, anchored series. Works solo.' },
+  ],
+  // Testnet flat (same as every team); mainnet menu (2 U/hr) lands at launch review.
+  rateUPerHour: '0.01',
+  status: 'available',
+};
+
+export const VIDEO_TEAM: TeamDef = {
+  id: 'video-crew',
+  agentName: 'crewtopia-video-crew',
+  display: 'Video Crew',
+  description:
+    'Solo video bot for rent: Finn directs 5-second FLUX clips from your brief.',
+  roles: ['Director — shot, 5s clip, deliver'],
+  memberRoles: ['director'],
+  members: [
+    { role: 'director', name: 'Finn', title: 'Director', focus: 'Text-to-video 5s clips, product shots. Works solo.' },
+  ],
+  // Testnet flat (same as every team); mainnet menu (6 U/hr) lands at launch review.
   rateUPerHour: '0.01',
   status: 'available',
 };
@@ -91,6 +117,8 @@ export const TEAM_REGISTRY: Record<string, TeamDef> = {
   [DEV_TEAM.id]: DEV_TEAM,
   [STUDIO_TEAM.id]: STUDIO_TEAM,
   [VOICE_TEAM.id]: VOICE_TEAM,
+  [IMAGE_TEAM.id]: IMAGE_TEAM,
+  [VIDEO_TEAM.id]: VIDEO_TEAM,
 };
 
 /** Wire teamId → TeamDef. Null/undefined/'' = primary team (dev-crew). */

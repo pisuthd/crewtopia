@@ -107,10 +107,12 @@ const READ_ONLY = new Set(['list', 'glob', 'read', 'grep', 'webfetch', 'websearc
 /**
  * Allowed by default, no card: image generation/editing costs $0.01 per
  * image and every call logs an IMAGE_USAGE line in the transcript for
- * later billing. Explicit `deny` rules still hold — guarded() throws in
+ * later billing. Video clips (BFL, cost varies) log VIDEO_USAGE the same
+ * way — headless rentals can't approve cards, so gating them stalls the
+ * run forever. Explicit `deny` rules still hold — guarded() throws in
  * execute.
  */
-const FREE_ALLOW = new Set(['generate_image', 'edit_image', 'read_file']);
+const FREE_ALLOW = new Set(['generate_image', 'edit_image', 'generate_video_clip', 'read_file']);
 
 /**
  * Workspace-local writes never interrupt: `write`/`edit` are confined to

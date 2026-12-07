@@ -4,6 +4,9 @@ import type { JobParams } from './escrow';
 
 const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') ?? '';
 
+/** Public short delivery link (no session): 302s to a fresh presigned GET. */
+export const deliveryUrl = (taskId: string): string => `${API}/rent/d/${taskId}`;
+
 export interface ChatMessage {
   role: 'user' | 'assistant';
   text: string;

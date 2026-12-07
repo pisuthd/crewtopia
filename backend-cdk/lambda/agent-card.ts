@@ -12,7 +12,7 @@ import { TEAM_REGISTRY, type TeamDef } from './pricelist';
 // data-part to send), not team roles. Skill ids keep the `web3-` prefix for
 // wire stability. Teams not yet rentable (studio) get a discovery-only card
 // — no hire skills until registration day.
-const BASE = 'https://h9907ecjy9.execute-api.ap-southeast-1.amazonaws.com/prod';
+const BASE = 'https://qiaexi0p5k.execute-api.ap-southeast-1.amazonaws.com/prod';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
