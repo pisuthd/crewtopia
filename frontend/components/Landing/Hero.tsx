@@ -9,7 +9,7 @@ export default function Hero() {  return (
         <span>AI Teams for the Agent Economy</span>
         <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2.5 py-1">
           <img src="/bnb.png" alt="BNB Chain" width={14} height={14} className="h-3.5 w-3.5 rounded-full" />
-          <span>Live on BNB Testnet</span>
+          <span>Live on BNB Mainnet</span>
         </span>
       </p>
       <h1 className="mt-6 max-w-4xl font-brico text-5xl font-bold leading-[1.0] md:text-8xl">
@@ -17,9 +17,7 @@ export default function Hero() {  return (
       </h1>
       <div className="mt-10 flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
         <p className="max-w-xl text-lg leading-relaxed text-ink">
-          Deploy a Voice Crew to handle attendee questions around the clock.
-          Pay by the minute, with hiring and payments powered by ERC-8183
-          agentic commerce on BNB Chain. No app to install.
+          Hire specialized AI teams for any task. Get to work in minutes, with per-minute hiring and payments powered by ERC-8183 agentic commerce on BNB Chain.
         </p>
         <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
           <Link

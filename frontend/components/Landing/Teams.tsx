@@ -1,123 +1,89 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Hexbot, { type HexbotColor, type HexbotRole } from '../Hexbot';
 import { getFeedbackTally } from '@/lib/feedback';
 
 interface TeamCard {
-  members: { color: HexbotColor; role: HexbotRole }[];
+  bot: { color: HexbotColor; role: HexbotRole };
   name: string;
   tagline: string;
   rate: string;
-  roles: string;
-  pipeline: string[];
   slug: string;
+  shot: string;
   agentId: number | null;
   explorerUrl: string | null;
   live: boolean;
 }
 
-// Voice + Dev live (rentable); Image + Video landing only until their
-// agents go live — pipeline shows each crew's workflow to deliverable.
+// Video + Voice + Dev + Image; shots reuse existing screenshots until
+// per-team captures land (Video→4, Voice→7, Dev→2, Image→9).
 const cards: TeamCard[] = [
   {
-    members: [
-      { color: 'coral', role: 'pm' },
-      { color: 'honey', role: 'ux' },
-      { color: 'lagoon', role: 'backend' },
-    ],
-    name: 'Voice Crew',
-    tagline: 'Handle real-time voice for agents and businesses.',
-    rate: '0.01 U/hr',
-    roles: 'Concierge, Scout, Keeper',
-    pipeline: ['Conversation', 'Research', 'Action', 'Resolution'],
-    slug: 'voice-crew',
-    agentId: 2920,
-    explorerUrl: 'https://testnet.8004scan.io/agents/bsc-testnet/2920',
-    live: true,
-  },
-  {
-    members: [
-      { color: 'honey', role: 'pm' },
-      { color: 'blue', role: 'frontend' },
-      { color: 'grape', role: 'backend' },
-    ],
-    name: 'Dev Crew',
-    tagline: 'Build a working landing page or application.',
-    rate: '0.01 U/hr',
-    roles: 'Tech Lead, Frontend, Backend',
-    pipeline: ['Idea', 'Code', 'Test', 'Running preview'],
-    slug: 'dev-crew',
-    agentId: 2919,
-    explorerUrl: 'https://testnet.8004scan.io/agents/bsc-testnet/2919',
-    live: true,
-  },
-  {
-    members: [
-      { color: 'honey', role: 'director' },
-      { color: 'blue', role: 'generator' },
-      { color: 'coral', role: 'retoucher' },
-    ],
-    name: 'Image Crew',
-    tagline: 'Create a complete branded social campaign.',
-    rate: '0.01 U/hr',
-    roles: 'Director, Generator, Retoucher',
-    pipeline: ['Brief', 'Concepts', 'Design', 'Asset package'],
-    slug: 'image-crew',
+    bot: { color: 'lagoon', role: 'director' },
+    name: 'Video Crew',
+    tagline: 'Turn ideas into short videos with FLUX 3. Create visual content for products, brands, and creative projects.',
+    rate: '6 U/hr',
+    slug: 'video-crew',
+    shot: '/screenshots/screenshot-7.png',
     agentId: null,
     explorerUrl: null,
     live: false,
   },
   {
-    members: [
-      { color: 'lagoon', role: 'director' },
-      { color: 'grape', role: 'stylist' },
-      { color: 'blue', role: 'ux' },
-    ],
-    name: 'Video Crew',
-    tagline: 'Produce a 30-second product advertisement.',
-    rate: '0.01 U/hr',
-    roles: 'Director, Script, Editor',
-    pipeline: ['Brief', 'Script', 'Scenes', 'Edited video'],
-    slug: 'video-crew',
+    bot: { color: 'coral', role: 'pm' },
+    name: 'Voice Crew',
+    tagline: 'Put an AI voice team in front of your audience. Answer questions, guide event attendees, or conduct real-time conversations.',
+    rate: '3 U/hr',
+    slug: 'voice-crew',
+    shot: '/screenshots/screenshot-7.png',
+    agentId: 2920,
+    explorerUrl: 'https://testnet.8004scan.io/agents/bsc-testnet/2920',
+    live: true,
+  },
+  {
+    bot: { color: 'honey', role: 'frontend' },
+    name: 'Dev Crew',
+    tagline: 'Turn a brief into running software. Landing pages, web apps, and prototypes, built live.',
+    rate: '1 U/hr',
+    slug: 'dev-crew',
+    shot: '/screenshots/screenshot-7.png',
+    agentId: 2919,
+    explorerUrl: 'https://testnet.8004scan.io/agents/bsc-testnet/2919',
+    live: true,
+  },
+  {
+    bot: { color: 'grape', role: 'generator' },
+    name: 'Image Crew',
+    tagline: 'Turn ideas into striking visuals with FLUX 3.1 and Meta Muse. Campaigns, brand assets, and social content, ready to post.',
+    rate: '2 U/hr',
+    slug: 'image-crew',
+    shot: '/screenshots/screenshot-7.png',
     agentId: null,
     explorerUrl: null,
     live: false,
   },
 ];
 
+const SWITCH_MS = 5000;
+
 export default function Teams() {
-  return (
-    <section id="team" className="mx-auto max-w-6xl px-6 py-14 md:py-20">
-      <div className="max-w-2xl">
-        <h2 className="font-brico text-4xl font-bold md:text-5xl">
-          Meet the teams
-        </h2>
-        <p className="mt-4 leading-relaxed text-ink">
-          Get a complete AI team with roles, workspace, and tools ready to go. Rent by the minute and review real progress with live preview.
-        </p>
-      </div>
-
-      <div className="fade-up mx-auto mt-12 grid max-w-4xl gap-6 md:grid-cols-2">
-        {cards.map((card) => (
-          <div
-            key={card.slug}
-            className={`flex h-full flex-col rounded-2xl border p-7 ${
-              card.live ? 'border-gray-200' : 'border-dashed border-gray-300 opacity-90'
-            }`}
-          >
-            <CardBody card={card} />
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function CardBody({ card }: { card: TeamCard }) {
+  const [active, setActive] = useState(0);
+  const paused = useRef(false);
+  const card = cards[active];
   const [tally, setTally] = useState<{ count: number; avg: number } | null>(null);
+
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setInterval(() => {
+      if (!paused.current) setActive((a) => (a + 1) % cards.length);
+    }, SWITCH_MS);
+    return () => clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    setTally(null);
     if (!card.live) return;
     let alive = true;
     getFeedbackTally(card.slug).then((t) => {
@@ -127,73 +93,103 @@ function CardBody({ card }: { card: TeamCard }) {
       alive = false;
     };
   }, [card.slug, card.live]);
+
+  const select = (i: number) => setActive(i);
+
   return (
-    <>
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex -space-x-1.5">
-          {card.members.map((m, i) => (
-            <span key={m.role} className="rounded-full ring-2 ring-white">
-              <Hexbot color={m.color} role={m.role} size="xs" blinkDelay={`${i * 0.6}s`} label={`${m.role} hexbot`} />
-            </span>
+    <section id="team" className="mx-auto max-w-6xl px-6 py-14 md:py-20">
+      <div className="max-w-2xl">
+        <h2 className="font-brico text-4xl font-bold md:text-5xl">
+          Meet the teams
+        </h2>
+        <p className="mt-4 leading-relaxed text-ink">
+          Hire specialized AI teams to turn your ideas into real deliverables. See their work unfold live and pay only for the execution time you use.
+        </p>
+      </div>
+
+      <div className="mt-12 flex flex-col gap-6 md:flex-row md:gap-8">
+        <div
+          role="tablist"
+          aria-label="Teams"
+          className="flex shrink-0 gap-2 overflow-x-auto md:w-64 md:flex-col md:overflow-visible"
+        >
+          {cards.map((c, i) => (
+            <button
+              key={c.slug}
+              role="tab"
+              aria-selected={i === active}
+              onClick={() => select(i)}
+              onMouseEnter={() => { paused.current = true; }}
+              onMouseLeave={() => { paused.current = false; }}
+              onFocus={() => { paused.current = true; }}
+              onBlur={() => { paused.current = false; }}
+              className={`relative flex min-w-44 items-center gap-3 rounded-2xl border p-4 pl-5 text-left transition md:min-w-0 ${
+                i === active
+                  ? 'border-gray-300'
+                  : 'border-gray-200 hover:border-gray-400'
+              }`}
+            >
+              {i === active && (
+                <span aria-hidden="true" className="absolute bottom-4 left-0 top-4 w-[3px] rounded-full bg-navy" />
+              )}
+              <span className="rounded-full ring-2 ring-white">
+                <Hexbot color={c.bot.color} role={c.bot.role} size="xs" blinkDelay={`-${i * 1.4}s`} label={`${c.name} hexbot`} />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate font-brico text-base font-bold text-navy">{c.name}</span>
+                <span className="block truncate text-xs text-ink/70">{c.tagline}</span>
+              </span>
+            </button>
           ))}
         </div>
-        <p className="whitespace-nowrap font-mono text-xs font-bold text-navy">{card.rate}</p>
-      </div>
-      <p className="mt-5 font-brico text-xl font-bold">
-        {card.name}{' '}
-        {!card.live && (
-          <span className="ml-1 rounded-full bg-gray-100 px-2 py-0.5 align-middle font-mono text-[10px] font-normal uppercase tracking-wide text-ink/60">
-            soon
-          </span>
-        )}
-      </p>
-      <p className="mt-1.5 text-sm leading-relaxed text-ink">{card.tagline}</p>
-      {tally && (
-        <p className="mt-1.5 text-xs font-semibold text-navy" title="Buyer ratings recorded onchain">
-          ★ {tally.avg.toFixed(1)} · {tally.count} onchain rating{tally.count === 1 ? '' : 's'}
-        </p>
-      )}
-      <p className="mt-2 text-xs leading-relaxed text-ink/70">{card.roles}</p>
-      {!tally && (
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        {card.pipeline.map((step, i) => (
-          <span key={step} className="flex items-center gap-1.5">
-            {i > 0 && <span aria-hidden="true" className="text-[10px] text-ink/40">→</span>}
-            <span className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${i === card.pipeline.length - 1 ? 'bg-navy text-white' : 'bg-gray-100 text-ink/70'}`}>
-              {step}
+
+        <div
+          key={card.slug}
+          className="min-w-0 flex-1"
+          onMouseEnter={() => { paused.current = true; }}
+          onMouseLeave={() => { paused.current = false; }}
+        >
+          <div className="relative overflow-hidden rounded-2xl border border-gray-200 shadow-xl">
+            <img
+              src={card.shot}
+              alt={`${card.name} workspace preview`}
+              className="h-auto w-full"
+            />
+            <span className="absolute right-4 top-4 rounded-full bg-navy px-3 py-1.5 font-mono text-xs font-bold text-white shadow">
+              {card.rate}
             </span>
-          </span>
-        ))}
+            <div className="absolute inset-x-4 bottom-4 rounded-2xl bg-white/90 p-5 shadow-xl backdrop-blur md:inset-x-6 md:bottom-6">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div className="min-w-0 flex-1">
+                  <p className="font-brico text-2xl font-bold text-navy">{card.name}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink">{card.tagline}</p>
+                  {tally && (
+                    <p className="mt-1.5 text-xs font-semibold text-navy" title="Buyer ratings recorded onchain">
+                      ★ {tally.avg.toFixed(1)} · {tally.count} onchain rating{tally.count === 1 ? '' : 's'}
+                    </p>
+                  )}
+                </div>
+                <div className="flex shrink-0 flex-col gap-2 sm:w-44 sm:self-stretch sm:justify-end">
+                  {card.explorerUrl ? (
+                    <a
+                      href={card.explorerUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-auto inline-flex items-center justify-center gap-1 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-navy transition hover:border-navy/40"
+                    >
+                      8004scan <span aria-hidden="true">↗</span>
+                    </a>
+                  ) : (
+                    <span className="mt-auto inline-flex items-center justify-center rounded-xl border border-dashed border-gray-200 bg-white px-4 py-2.5 font-mono text-[11px] text-ink/50">
+                      ID pending
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      )}
-      <div className="mt-auto flex gap-2 pt-5">
-        {card.live ? (
-          <Link
-            href={`/app?hire=${card.slug}`}
-            className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl bg-cta px-4 py-2.5 text-sm font-bold text-navy transition hover:bg-ctahover"
-          >
-            Hire team <span aria-hidden="true">→</span>
-          </Link>
-        ) : (
-          <span className="inline-flex flex-1 cursor-not-allowed items-center justify-center rounded-xl bg-gray-100 px-4 py-2.5 text-sm font-semibold text-ink/50">
-            Coming soon
-          </span>
-        )}
-        {card.explorerUrl ? (
-          <a
-            href={card.explorerUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-semibold text-navy transition hover:border-navy/40"
-          >
-            8004scan <span aria-hidden="true">↗</span>
-          </a>
-        ) : (
-          <span className="inline-flex flex-1 items-center justify-center rounded-xl border border-dashed border-gray-200 px-4 py-2.5 font-mono text-[11px] text-ink/50">
-            ID pending
-          </span>
-        )}
-      </div>
-    </>
+    </section>
   );
 }

@@ -10,7 +10,7 @@ import { brandName } from '@/lib/site';
 const MOBILE_LINKS: [string, string][] = [
   ['Teams', '/#team'],
   ['Explorer', '/explorer'],
-  ['How it works', '/#how'],
+  ['Benefits', '/#benefits'],
   ['GitHub', 'https://github.com/pisuthd/crewtopia'],
 ];
 
@@ -74,17 +74,17 @@ export default function Navbar() {
                     className="grid grid-cols-[9rem_1fr] gap-4 p-5 text-left transition hover:bg-mist/60"
                   >
                     <span className="flex items-center gap-2">
-                      <Hexbot color="coral" size="xs" role="pm" label="Voice Crew hexbot" />
-                      <p className="font-brico text-base font-bold text-navy">Voice Crew</p>
+                      <Hexbot color="lagoon" size="xs" role="director" label="Video Crew hexbot" />
+                      <p className="font-brico text-base font-bold text-navy">Video Crew</p>
                     </span>
                     <p className="text-xs leading-relaxed">
-                      Handle real-time voice for commerce agents and more.
+                      Produce a 30-second product advertisement.
                     </p>
                   </Link>
                   {[
+                    { name: 'Voice Crew', color: 'coral', role: 'pm', blurb: 'Handle real-time voice for commerce agents and more.', live: true },
                     { name: 'Dev Crew', color: 'honey', role: 'frontend', blurb: 'Build a working landing page or application.', live: true },
-                    { name: 'Image Crew', color: 'grape', role: 'generator', blurb: 'Create a complete branded social campaign.', live: false },
-                    { name: 'Video Crew', color: 'lagoon', role: 'director', blurb: 'Produce a 30-second product advertisement.', live: false },
+                    { name: 'Image Crew', color: 'grape', role: 'generator', blurb: 'Create a complete branded social campaign.', live: true },
                   ].map((crew) => (
                     crew.live ? (
                     <Link
@@ -122,7 +122,7 @@ export default function Navbar() {
           </AnimatePresence>
         </div>
         <Link href="/explorer" className="hidden hover:text-navy md:inline">Explorer</Link>
-        <a href="/#how" className="hidden hover:text-navy md:inline">How it works</a>
+        <a href="/#benefits" className="hidden hover:text-navy md:inline">Benefits</a>
         <a
           href="https://github.com/pisuthd/crewtopia"
           target="_blank"
@@ -188,6 +188,20 @@ export default function Navbar() {
                   href="/#team"
                   className="flex items-center gap-3 rounded-xl p-3 transition hover:bg-mist/60"
                 >
+                  <Hexbot color="lagoon" size="xs" role="director" label="Video Crew hexbot" />
+                  <span>
+                    <span className="block font-brico text-base font-bold text-navy">Video Crew</span>
+                    <span className="block text-sm text-ink">
+                      Produce a 30-second product advertisement.
+                    </span>
+                  </span>
+                </Link>
+              </motion.div>
+              <motion.div variants={{ open: { opacity: 1, y: 0 }, closed: { opacity: 0, y: -4 } }}>
+                <Link
+                  href="/#team"
+                  className="flex items-center gap-3 rounded-xl p-3 transition hover:bg-mist/60"
+                >
                   <Hexbot color="coral" size="xs" role="pm" label="Voice Crew hexbot" />
                   <span>
                     <span className="block font-brico text-base font-bold text-navy">Voice Crew</span>
@@ -211,26 +225,18 @@ export default function Navbar() {
                   </span>
                 </Link>
               </motion.div>
-              {[
-                { name: 'Image Crew', color: 'grape', role: 'generator', blurb: 'Create a complete branded social campaign.' },
-                { name: 'Video Crew', color: 'lagoon', role: 'director', blurb: 'Produce a 30-second product advertisement.' },
-              ].map((crew) => (
-                <motion.div
-                  key={crew.name}
-                  variants={{ open: { opacity: 1, y: 0 }, closed: { opacity: 0, y: -4 } }}
+              <motion.div variants={{ open: { opacity: 1, y: 0 }, closed: { opacity: 0, y: -4 } }}>
+                <Link
+                  href="/#team"
+                  className="flex items-center gap-3 rounded-xl p-3 transition hover:bg-mist/60"
                 >
-                  <span
-                    aria-disabled="true"
-                    className="flex cursor-not-allowed items-center gap-3 rounded-xl p-3 opacity-60"
-                  >
-                    <Hexbot color={crew.color as 'grape' | 'lagoon'} size="xs" role={crew.role as 'generator' | 'director'} label={`${crew.name} hexbot`} />
-                    <span>
-                      <span className="block font-brico text-base font-bold text-navy">{crew.name}</span>
-                      <span className="block text-sm text-ink">{crew.blurb}</span>
-                    </span>
+                  <Hexbot color="grape" size="xs" role="generator" label="Image Crew hexbot" />
+                  <span>
+                    <span className="block font-brico text-base font-bold text-navy">Image Crew</span>
+                    <span className="block text-sm text-ink">Create a complete branded social campaign.</span>
                   </span>
-                </motion.div>
-              ))}
+                </Link>
+              </motion.div>
               {MOBILE_LINKS.map(([label, href]) => (
                 <motion.div
                   key={href}

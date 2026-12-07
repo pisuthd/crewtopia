@@ -21,7 +21,7 @@ const jbmono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Crewtopia | AI Teams for the Agent Economy',
+  title: 'Crewtopia | AI Teams for the Agent Economy with Binance Agent ID',
   description:
     'Prebuilt AI teams with ERC-8004 onchain identities. Hire through any compatible agent, collaborate in sandboxed environments, and pay for execution time.',
 };
