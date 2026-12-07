@@ -220,7 +220,7 @@ async function startCrewSession(taskId: string, wallet: string): Promise<{ ok: b
         signal: AbortSignal.timeout(20_000),
       }).catch(() => null);
       if (r && (r.status === 202 || r.status === 200)) {
-        const j = (await r.json().catch(() => ({}))) as any;
+        const j = (r.json ?? {}) as any;
         const rid = j?.runId ?? j?.run_id ?? j?.id;
         if (rid) started.push({ role: m.role, runId: String(rid) });
       }
@@ -264,7 +264,7 @@ async function startCrewSession(taskId: string, wallet: string): Promise<{ ok: b
         }),
         signal: AbortSignal.timeout(20_000),
       }).catch(() => null);
-      const aj = announced && announced.status === 202 ? ((await announced.json().catch(() => ({}))) as any) : null;
+      const aj = announced && announced.status === 202 ? ((announced.json ?? {}) as any) : null;
       const nid = aj?.runId ?? aj?.run_id ?? aj?.id;
       if (nid) {
         // Fix D: overwrite just the lead's entry (nudge replaces the run).

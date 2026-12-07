@@ -14,6 +14,7 @@ interface Hire {
   status: string;
   jobId: string;
   createdAt: string;
+  source?: 'app' | 'a2a';
 }
 
 function short(addr: string): string {
@@ -87,6 +88,7 @@ export default function Explorer() {
             <tr className="border-b border-gray-200 bg-mist font-mono text-[11px] uppercase tracking-widest text-ink/60">
               <th className="px-4 py-3 font-semibold">Team</th>
               <th className="px-4 py-3 font-semibold">Buyer</th>
+              <th className="px-4 py-3 font-semibold">Via</th>
               <th className="px-4 py-3 font-semibold">Time</th>
               <th className="px-4 py-3 font-semibold">Budget</th>
               <th className="px-4 py-3 font-semibold">Status</th>
@@ -96,7 +98,7 @@ export default function Explorer() {
           <tbody>
             {hires === null && (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-ink/60">
+                <td colSpan={7} className="px-4 py-8 text-center text-ink/60">
                   Loading onchain hires…
                 </td>
               </tr>
@@ -107,6 +109,11 @@ export default function Explorer() {
                   <td className="px-4 py-3 font-bold text-navy">{h.team}</td>
                   <td className="px-4 py-3 font-mono text-xs text-ink" title={h.buyer}>
                     {short(h.buyer)}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${h.source === 'a2a' ? 'bg-violet-100 text-violet-800' : 'bg-sky-100 text-sky-800'}`} title={h.source === 'a2a' ? 'Hired by an autonomous agent over A2A' : 'Hired via the app UI'}>
+                      {h.source ?? 'app'}
+                    </span>
                   </td>
                   <td className="px-4 py-3 text-xs text-ink/70" title={h.createdAt}>
                     {h.minutes}m · {ago(h.createdAt)}
@@ -132,7 +139,7 @@ export default function Explorer() {
               ))}
             {hires !== null && hires.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-ink/60">
+                <td colSpan={7} className="px-4 py-8 text-center text-ink/60">
                   No hires yet — be the first to put a team to work.
                 </td>
               </tr>

@@ -49,12 +49,14 @@ export interface HireRow {
   status: string;
   jobId: string;
   createdAt: string;
+  /** Hiring surface: app UI vs headless A2A agent. */
+  source: 'app' | 'a2a';
 }
 
 export async function listRecentHires(limit = 20): Promise<{ hires: HireRow[]; total: number }> {
   const found = await ddb.send(new ScanCommand({ TableName: TABLE }));
   const items = ((found.Items ?? []) as StoredTask[]).filter(
-    (t) => t.viaEmber && t.jobId && (t.status === 'funding' || t.status === 'working' || t.status === 'ended'),
+    (t) => t.jobId && (t.status === 'funding' || t.status === 'working' || t.status === 'ended'),
   );
   items.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
   const total = items.length;
@@ -77,6 +79,7 @@ export async function listRecentHires(limit = 20): Promise<{ hires: HireRow[]; t
         status: t.status,
         jobId: t.jobId!,
         createdAt: t.createdAt,
+        source: (t.viaEmber ? 'app' : 'a2a') as HireRow['source'],
       };
     }),
   );
