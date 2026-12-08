@@ -99,18 +99,58 @@ request over `Crewtopia Hire v1` (your address + a one-time nonce), previews
 it, and — after your explicit confirmation — executes it. Approve in the app.
 This signature proves the hire is yours without exposing any key.
 
+The exact typed data (chain 56, Commerce as verifying contract):
+
+```json
+{
+  "method": "eth_signTypedData_v4",
+  "params": ["<buyer-wallet>", {
+    "domain": { "name": "Crewtopia Hire", "version": "1",
+      "chainId": 56,
+      "verifyingContract": "0xea4daa3100a767e86fded867729ae7446476eba6" },
+    "primaryType": "Bind",
+    "types": {
+      "EIP712Domain": [
+        { "name": "name", "type": "string" },
+        { "name": "version", "type": "string" },
+        { "name": "chainId", "type": "uint256" },
+        { "name": "verifyingContract", "type": "address" } ],
+      "Bind": [
+        { "name": "buyer", "type": "address" },
+        { "name": "nonce", "type": "string" } ] },
+    "message": { "buyer": "<buyer-wallet>", "nonce": "<unique-nonce>" }
+  }]
+}
+```
+
+Preview with `baw sign-message preview --binanceChainId 56
+--message '<that JSON>' --signType EIP712 --json`, then execute the returned
+`requestId`. The signature to send the backend is
+`0x` + `signature` + `signatureRecovery` (65 bytes), with
+`buyerSigType: 'eip712'` on every protected call. Use a fresh nonce per call.
+To see a known-good payload from a past hire:
+`baw sign-message history --binanceChainId 56 --json` → `rawData`.
+
 **d. Accept.** The assistant sends the quote acceptance with your binding
 signature (`buyerSigType: 'eip712'`). The backend returns escrow params
 (Commerce / Router / Policy addresses, budget, expiry).
 
 **e. Anchor + fund (4 transactions).** For each one your assistant previews,
 shows you the parsed transaction + risks, you confirm, it executes, you
-approve in the app:
+approve in the app. `contract-call` takes raw calldata — encode with viem's
+`encodeFunctionData` against these exact signatures (verified against the
+Commerce/Router contracts):
 
-1. `createJob` on Commerce — opens escrow job (you are the client).
-2. `approve` 0.2 U (example: 12-min dev hire) to Commerce on the U token.
-3. `registerJob` on the Router with the Policy.
-4. `setBudget` + `fund` on Commerce — money moves into escrow.
+| # | Call | To | Signature |
+| --- | --- | --- | --- |
+| 1 | `createJob` | Commerce `0xEa4DAa3100A767e86FDed867729ae7446476EBA6` | `createJob(address provider, address evaluator, uint256 expiredAt, string description, hook address)` — provider/evaluator/hook + `expiredAt` + `description` come from the accept envelope; value `0` |
+| 2 | `approve` | U token `0xcE24439F2D9C6a2289F741120FE202248B666666` | `approve(address spender, uint256 amount)` — spender = Commerce, amount = `totalWei` |
+| 3 | `registerJob` | Router `0x51895229E12F9876011789B04f8698af06cCD6DA` | `registerJob(uint256 jobId, address policy)` — `jobId` from the `createJob` receipt (first log topic), policy from accept |
+| 4a | `setBudget` | Commerce | `setBudget(uint256 jobId, uint256 amount, bytes optParams)` — pass `0x` as `optParams` |
+| 4b | `fund` | Commerce | `fund(uint256 jobId, uint256 amount, bytes optParams)` — same, `0x` for `optParams`; this moves the money |
+
+Wait for each receipt before previewing the next. `expiredAt` is seconds
+(≈12 h from accept); `description` must be the exact JSON string from accept.
 
 **f. Crew reports + works.** Your assistant reports the job (`crew-report-job`
 with a fresh binding signature). The backend observes FUNDED onchain, boots
@@ -149,9 +189,10 @@ feed; wallets without one show the plain address.
 
 ## Testnet vs mainnet
 
-- The app defaults to **BNB Testnet** (free U from the faucet, 12-min hires
-  from ~0.002 U). Use the network toggle in the navbar to switch.
-- Everything above also works on testnet — same steps, test contracts, test U.
+- The app is **mainnet-only** (no network toggle). Testnet contracts still
+  exist for script-driven testing with the test faucet U.
+- Everything above also works on testnet — same steps, test contracts, test U
+  (chain 97).
 - Mainnet rates (Dec 2026): Dev 1 / Image 2 / Voice 3 / Video 6 U/hr.
 
 ## Troubleshooting
@@ -168,6 +209,23 @@ feed; wallets without one show the plain address.
   and retry; nothing moved until a transaction confirms.
 - **Wrong network** — every command takes `--binanceChainId` (56 = BSC
   mainnet). Testnet hires use chain 97 with the testnet contracts instead.
+- **`INVALID_JSON` on `--message` (Windows PowerShell)** — PowerShell 5.1
+  mangles embedded double quotes when passing args to native commands, so the
+  CLI receives garbage. Your payload is probably fine; the shell is not.
+  Workarounds that work: build the JSON in Node and call the CLI entry point
+  directly with no shell —
+  `execFileSync(process.execPath, ['<npm>/node_modules/@binance/agentic-wallet/dist/index.js',
+  'sign-message', 'preview', '--binanceChainId', '56', '--message', msg,
+  '--signType', 'EIP712', '--json'])` — or write multi-step shell-quoting
+  flows as `.cjs` script files instead of inline commands. Validate a channel
+  with a trivial probe: if `--message '{"method":"eth_signTypedData_v4",
+  "params":[]}'` returns `INVALID_PARAMS` (not `INVALID_JSON`), the channel
+  is clean and the problem is the payload.
+- **Sandbox still RUNNING after `crew-end`** — end stops the clock but the
+  "no task VM to terminate" note means the record detached, not that the VM
+  died. Verify with `aws lambda-microvms list-microvms --region
+  ap-southeast-1` and terminate leftovers with `aws lambda-microvms
+  terminate-microvm --region ap-southeast-1 --microvm-id <id>`.
 
 ## Security rules (enforced by the skill — and by you)
 

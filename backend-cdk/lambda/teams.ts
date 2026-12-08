@@ -1,4 +1,4 @@
-import { TEAM_DISPLAY, TEAM_ID, TEAM_ROLES, RATE_U_PER_HOUR, CHUNK_SECONDS } from './pricelist';
+import { TEAM_DISPLAY, TEAM_ID, TEAM_ROLES, RATE_U_PER_HOUR, CHUNK_SECONDS, DEV_TEAM, VOICE_TEAM, IMAGE_TEAM, VIDEO_TEAM } from './pricelist';
 
 // Team registry for the list_teams tool. One row per rentable crew.
 // A second A2A (e.g. Studio) joins by adding a row here — callers never
@@ -24,7 +24,7 @@ export const TEAMS: TeamEntry[] = [
     name: TEAM_DISPLAY,
     description:
       'Solo product bot for rent: Taylor scopes the work, builds the dapp, and wires APIs and data.',
-    rateUPerHour: RATE_U_PER_HOUR,
+    rateUPerHour: DEV_TEAM.rateUPerHour,
     chunkMinutes: CHUNK_SECONDS / 60,
     roles: TEAM_ROLES,
     status: 'available',
@@ -34,7 +34,7 @@ export const TEAMS: TeamEntry[] = [
     id: 'image-crew',
     name: 'Image Crew',
     description: 'Solo image bot for rent: Reef turns briefs into campaign-ready visuals with Muse Image.',
-    rateUPerHour: RATE_U_PER_HOUR,
+    rateUPerHour: IMAGE_TEAM.rateUPerHour,
     chunkMinutes: CHUNK_SECONDS / 60,
     roles: ['Designer — generate, refine, deliver'],
     status: 'available',
@@ -44,7 +44,7 @@ export const TEAMS: TeamEntry[] = [
     id: 'video-crew',
     name: 'Video Crew',
     description: 'Solo video bot for rent: Finn directs 5-second FLUX clips from your brief.',
-    rateUPerHour: RATE_U_PER_HOUR,
+    rateUPerHour: VIDEO_TEAM.rateUPerHour,
     chunkMinutes: CHUNK_SECONDS / 60,
     roles: ['Director — shot, 5s clip, deliver'],
     status: 'available',
@@ -54,7 +54,7 @@ export const TEAMS: TeamEntry[] = [
     id: 'voice-crew',
     name: 'Voice Crew',
     description: 'Solo realtime voice concierge: Aria talks live, looks things up, and keeps the records.',
-    rateUPerHour: RATE_U_PER_HOUR,
+    rateUPerHour: VOICE_TEAM.rateUPerHour,
     chunkMinutes: CHUNK_SECONDS / 60,
     roles: ['Concierge — live voice, lookup, memory'],
     status: 'available',

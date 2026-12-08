@@ -9,7 +9,7 @@ import { brandName } from '@/lib/site';
 
 const MOBILE_LINKS: [string, string][] = [
   ['Teams', '/#team'],
-  ['Explorer', '/explorer'],
+  ['Hires', '/explorer'],
   ['Agent ID', '/#benefits'],
   ['GitHub', 'https://github.com/pisuthd/crewtopia'],
 ];
@@ -82,9 +82,9 @@ export default function Navbar() {
                     </p>
                   </Link>
                   {[
+                    { name: 'Image Crew', color: 'grape', role: 'generator', blurb: 'Create a complete branded social campaign.', live: true },
                     { name: 'Voice Crew', color: 'coral', role: 'pm', blurb: 'Handle real-time voice for commerce agents and more.', live: true },
                     { name: 'Dev Crew', color: 'honey', role: 'frontend', blurb: 'Build a working landing page or application.', live: true },
-                    { name: 'Image Crew', color: 'grape', role: 'generator', blurb: 'Create a complete branded social campaign.', live: true },
                   ].map((crew) => (
                     crew.live ? (
                     <Link
@@ -121,7 +121,7 @@ export default function Navbar() {
             )}
           </AnimatePresence>
         </div>
-        <Link href="/explorer" className="hidden hover:text-navy md:inline">Explorer</Link>
+        <Link href="/explorer" className="hidden hover:text-navy md:inline">Hires</Link>
         <a href="/#benefits" className="hidden hover:text-navy md:inline">Agent ID</a>
         <a
           href="https://github.com/pisuthd/crewtopia"
@@ -202,6 +202,18 @@ export default function Navbar() {
                   href="/#team"
                   className="flex items-center gap-3 rounded-xl p-3 transition hover:bg-mist/60"
                 >
+                  <Hexbot color="grape" size="xs" role="generator" label="Image Crew hexbot" />
+                  <span>
+                    <span className="block font-brico text-base font-bold text-navy">Image Crew</span>
+                    <span className="block text-sm text-ink">Create a complete branded social campaign.</span>
+                  </span>
+                </Link>
+              </motion.div>
+              <motion.div variants={{ open: { opacity: 1, y: 0 }, closed: { opacity: 0, y: -4 } }}>
+                <Link
+                  href="/#team"
+                  className="flex items-center gap-3 rounded-xl p-3 transition hover:bg-mist/60"
+                >
                   <Hexbot color="coral" size="xs" role="pm" label="Voice Crew hexbot" />
                   <span>
                     <span className="block font-brico text-base font-bold text-navy">Voice Crew</span>
@@ -222,18 +234,6 @@ export default function Navbar() {
                     <span className="block text-sm text-ink">
                       Build a working landing page or application.
                     </span>
-                  </span>
-                </Link>
-              </motion.div>
-              <motion.div variants={{ open: { opacity: 1, y: 0 }, closed: { opacity: 0, y: -4 } }}>
-                <Link
-                  href="/#team"
-                  className="flex items-center gap-3 rounded-xl p-3 transition hover:bg-mist/60"
-                >
-                  <Hexbot color="grape" size="xs" role="generator" label="Image Crew hexbot" />
-                  <span>
-                    <span className="block font-brico text-base font-bold text-navy">Image Crew</span>
-                    <span className="block text-sm text-ink">Create a complete branded social campaign.</span>
                   </span>
                 </Link>
               </motion.div>

@@ -16,7 +16,7 @@ export default function Landing() {
     <main className="bg-white text-navy">
       <Navbar />
       <Hero />
-      <LivePreview />
+      {/* <LivePreview /> — hidden for mainnet launch */}
       <Features />
       <Teams />
       <Benefits />

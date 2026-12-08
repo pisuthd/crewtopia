@@ -510,17 +510,19 @@ function WalletFooter({ onOpen, onRequestTokens }: { onOpen: () => void; onReque
               </span>
             </div>
             <div className="mx-4 my-1 border-t border-wfnavy/10" aria-hidden="true" />
-            <button
-              role="menuitem"
-              onClick={() => {
-                setMenuOpen(false);
-                onRequestTokens();
-              }}
-              className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm font-semibold text-wfnavy hover:bg-wfice"
-            >
-              <Droplets className="h-4 w-4" strokeWidth={2.2} />
-              Request test $U
-            </button>
+            {cfg.faucet && (
+              <button
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onRequestTokens();
+                }}
+                className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm font-semibold text-wfnavy hover:bg-wfice"
+              >
+                <Droplets className="h-4 w-4" strokeWidth={2.2} />
+                Request test $U
+              </button>
+            )}
             <div className="mx-4 my-1 border-t border-wfnavy/10" aria-hidden="true" />
             {!signedIn && (
               <button

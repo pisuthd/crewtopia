@@ -12,6 +12,7 @@ interface TeamCard {
   name: string;
   tagline: string;
   rate: string;
+  model: string;
   slug: string;
   shot: string;
   live: boolean;
@@ -26,7 +27,7 @@ function explorerUrl(chainKey: ChainKey, slug: string): string | null {
   return `${host}/agents/${net}/${id}`;
 }
 
-// Video + Voice + Dev + Image; shots reuse existing screenshots until
+// Video + Image + Voice + Dev; shots reuse existing screenshots until
 // per-team captures land (Video→4, Voice→7, Dev→2, Image→9).
 const cards: TeamCard[] = [
   {
@@ -34,26 +35,9 @@ const cards: TeamCard[] = [
     name: 'Video Crew',
     tagline: 'Turn ideas into short videos with FLUX 3. Create visual content for products, brands, and creative projects.',
     rate: '6 U/hr',
+    model: 'FLUX 3',
     slug: 'video-crew',
-    shot: '/screenshots/screenshot-4.png',
-    live: true,
-  },
-  {
-    bot: { color: 'coral', role: 'pm' },
-    name: 'Voice Crew',
-    tagline: 'Put an AI voice team in front of your audience. Answer questions, guide event attendees, or conduct real-time conversations.',
-    rate: '3 U/hr',
-    slug: 'voice-crew',
-    shot: '/screenshots/screenshot-7.png',
-    live: true,
-  },
-  {
-    bot: { color: 'honey', role: 'frontend' },
-    name: 'Dev Crew',
-    tagline: 'Turn a brief into running software. Landing pages, web apps, and prototypes, built live.',
-    rate: '1 U/hr',
-    slug: 'dev-crew',
-    shot: '/screenshots/screenshot-2.png',
+    shot: '/video-team.png',
     live: true,
   },
   {
@@ -61,8 +45,29 @@ const cards: TeamCard[] = [
     name: 'Image Crew',
     tagline: 'Turn ideas into striking visuals with Muse Image. Campaigns, brand assets, and social content, ready to post.',
     rate: '2 U/hr',
+    model: 'Muse Image',
     slug: 'image-crew',
-    shot: '/screenshots/screenshot-9.png',
+    shot: '/image-team.png',
+    live: true,
+  },
+  {
+    bot: { color: 'coral', role: 'pm' },
+    name: 'Voice Crew',
+    tagline: 'Put an AI voice team in front of your audience. Answer questions, guide event attendees, or conduct real-time conversations.',
+    rate: '3 U/hr',
+    model: 'ElevenLabs Speech Engine',
+    slug: 'voice-crew',
+    shot: '/voice-team.png',
+    live: true,
+  },
+  {
+    bot: { color: 'honey', role: 'frontend' },
+    name: 'Dev Crew',
+    tagline: 'Turn a brief into running software. Landing pages, web apps, and prototypes, built live.',
+    rate: '1 U/hr',
+    model: 'Muse Spark',
+    slug: 'dev-crew',
+    shot: '/dev-team.png',
     live: true,
   },
 ];
@@ -158,6 +163,9 @@ export default function Teams() {
               alt={`${card.name} workspace preview`}
               className="h-auto w-full"
             />
+            <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 font-mono text-xs font-bold text-navy shadow backdrop-blur">
+              {card.model}
+            </span>
             <span className="absolute right-4 top-4 rounded-full bg-navy px-3 py-1.5 font-mono text-xs font-bold text-white shadow">
               {card.rate}
             </span>
