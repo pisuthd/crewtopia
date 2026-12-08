@@ -14,6 +14,11 @@ export const TEAM_AGENT_ID: Record<string, number> = { ...CHAINS.testnet.agentId
 
 export const REPUTATION_REGISTRY = '0x8004B663056A597Dffe9eCcC1965A193B7388713' as const;
 
+/** Reputation Registry per chain (mainnet: official ERC-8004 deployment). */
+export function reputationRegistry(chainKey: ChainKey = 'testnet'): `0x${string}` | null {
+  return (CHAINS[chainKey]?.contracts.reputation ?? null) as `0x${string}` | null;
+}
+
 const GIVE_FEEDBACK_ABI = [
   {
     name: 'giveFeedback',
@@ -70,10 +75,11 @@ export async function leaveFeedback(
   const chainId = await client.getChainId();
   const chainKey = chainKeyFromId(chainId);
   const agentId = teamAgentId(teamId, chainKey);
-  if (!agentId) throw new Error(`This crew takes no onchain feedback on ${chainKey === 'mainnet' ? 'BNB Mainnet' : 'BNB Testnet'} yet.`);
+  const registry = reputationRegistry(chainKey);
+  if (!agentId || !registry) throw new Error(`This crew takes no onchain feedback on ${chainKey === 'mainnet' ? 'BNB Mainnet' : 'BNB Testnet'} yet.`);
   const receipt = JSON.stringify({ agentId, jobId, client: account, value: Number(starsToValue(stars)), tag1: 'completed', tag2: 'app-hire', at: new Date().toISOString() });
   return client.writeContract({
-    address: REPUTATION_REGISTRY,
+    address: registry,
     abi: GIVE_FEEDBACK_ABI,
     functionName: 'giveFeedback',
     args: [
