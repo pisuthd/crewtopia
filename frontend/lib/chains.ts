@@ -5,8 +5,9 @@ import { createPublicClient, fallback, http, type Chain } from 'viem';
 
 export type ChainKey = 'testnet' | 'mainnet';
 
-/** Default network: testnet until the mainnet launch review signs off. */
-export const DEFAULT_CHAIN_KEY: ChainKey = 'testnet';
+/** Default network: mainnet only. The backend serves exactly one chain per
+ * deployment (single escrow stack), so the UI offers no switcher. */
+export const DEFAULT_CHAIN_KEY: ChainKey = 'mainnet';
 export const CHAIN_ORDER: ChainKey[] = ['testnet', 'mainnet'];
 
 export interface ChainContracts {

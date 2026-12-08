@@ -39,12 +39,13 @@ Testnet (97) stays the default until Phase 5 signs off. Nothing here breaks test
 - [x] Agent ID handle column lights up automatically (ships with explorer source tags)
 - [x] "Live on BNB Mainnet" badge already in place (becomes literally true at the Phase 5 flip)
 
-## Phase 5 — Scripts + verification + flip
-- [x] First mainnet hire end-to-end 2026-12-08: dev 12-min via Agentic Wallet (job 57280, 0.2 U) — card discovery → EIP-712 binds (new backend support) → createJob/approve/register/setBudget/fund via baw → WORKING → thread DONE + delivery → end. Buyer: 0x9D17… (Agentic Wallet, no key export). Backend flipped back to testnet after.
+## Phase 5 — Scripts + verification + flip — FLIP DONE 2026-12-08 (mainnet-only)
+- [x] First mainnet hire end-to-end 2026-12-08: dev 12-min via Agentic Wallet (job 57280, 0.2 U) — card discovery → EIP-712 binds (new backend support) → createJob/approve/register/setBudget/fund via baw → WORKING → thread DONE + delivery → end. Buyer: 0x9D17… (Agentic Wallet, no key export).
+- [x] Flip default to mainnet in the switcher — superseded: switcher REMOVED, app is mainnet-only (backend serves one chain per deployment)
+- [x] Backend CHAIN_NETWORK=bsc-mainnet deployed; mainnet quote verified live (0.2 U / 12-min dev)
 - [ ] `NETWORK=bsc-mainnet`: register-team, smoke (`test:1`), full lifecycle (`4-a2a-lifecycle`) — scripts still testnet-only; mainnet path proven manually via baw instead
 - [ ] Solo hire per team on mainnet (dev done; voice/image/video pending, need mainnet U top-up)
 - [ ] Full testnet regression after refactor
-- [ ] Flip default to mainnet in the switcher
 
 ## Launch-review carryovers (pre-existing)
 - [ ] Short `/rent/d` links + `DELIVERIES_BUCKET` on appFn — done, re-verify on mainnet

@@ -6,31 +6,18 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import Hexbot from '../Hexbot';
 import { brandName } from '@/lib/site';
-import { useNetwork, useNetworks } from '@/lib/network';
+import { getChainConfig, DEFAULT_CHAIN_KEY } from '@/lib/chains';
 
-/** Testnet-first network switch. Mainnet unlocks at the launch review. */
-function NetworkToggle({ compact = false }: { compact?: boolean }) {
-  const { chainKey, setChainKey } = useNetwork();
-  const nets = useNetworks();
+/** Single-network app: static mainnet badge (no switcher — one backend, one chain). */
+function NetworkBadge({ compact = false }: { compact?: boolean }) {
+  const cfg = getChainConfig(DEFAULT_CHAIN_KEY);
   return (
     <span
-      role="group"
-      aria-label="Network"
-      className={`inline-flex items-center rounded-full border border-gray-200 bg-white p-0.5 ${compact ? 'text-xs' : 'text-xs'}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2.5 ${compact ? 'py-1 text-xs' : 'py-1.5 text-xs'} font-bold text-navy`}
+      title={`Live on ${cfg.label}`}
     >
-      {nets.map((n) => (
-        <button
-          key={n.key}
-          type="button"
-          onClick={() => setChainKey(n.key)}
-          aria-pressed={chainKey === n.key}
-          className={`rounded-full px-2.5 py-1 font-bold transition ${
-            chainKey === n.key ? 'bg-navy text-white' : 'text-ink/60 hover:text-navy'
-          }`}
-        >
-          {n.short}
-        </button>
-      ))}
+      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+      {cfg.short}
     </span>
   );
 }
@@ -168,10 +155,10 @@ export default function Navbar() {
         >
           Launch app
         </Link>
-        <NetworkToggle />
+        <NetworkBadge />
       </div>
       <div className="flex items-center gap-2 md:hidden">
-        <NetworkToggle compact />
+        <NetworkBadge compact />
         <Link
           href="/app"
           className="rounded-xl bg-navy px-3 py-2 text-sm font-semibold text-white"

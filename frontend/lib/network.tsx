@@ -13,20 +13,18 @@ type NetworkContextValue = {
 const NetworkContext = createContext<NetworkContextValue | null>(null);
 
 export function NetworkProvider({ children }: { children: React.ReactNode }) {
-  const [chainKey, setChainKeyState] = useState<ChainKey>(DEFAULT_CHAIN_KEY);
+  // Single-network app: mainnet only. Persisted choice from the old
+  // testnet-era switcher is ignored on purpose.
+  const [chainKey] = useState<ChainKey>(DEFAULT_CHAIN_KEY);
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(LS_KEY) as ChainKey | null;
-      if (saved === 'testnet' || saved === 'mainnet') setChainKeyState(saved);
+      localStorage.setItem(LS_KEY, DEFAULT_CHAIN_KEY);
     } catch {}
   }, []);
 
-  const setChainKey = useCallback((key: ChainKey) => {
-    setChainKeyState(key);
-    try {
-      localStorage.setItem(LS_KEY, key);
-    } catch {}
+  const setChainKey = useCallback((_key: ChainKey) => {
+    // Single-network app: switcher removed, mainnet only. No-op by design.
   }, []);
 
   const value = useMemo(() => ({ chainKey, setChainKey }), [chainKey, setChainKey]);
@@ -39,7 +37,7 @@ export function useNetwork(): NetworkContextValue {
   return ctx;
 }
 
-/** All selectable networks in order (testnet first = default). */
+/** All networks (single entry while the app is mainnet-only). */
 export function useNetworks() {
   return useMemo(() => CHAIN_ORDER.map((key) => getChainConfig(key)), []);
 }
