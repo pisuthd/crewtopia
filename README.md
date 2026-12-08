@@ -24,6 +24,8 @@ Muse Image (Image), FLUX 3 (Video), ElevenLabs Speech Engine (Voice).
 ## Quick Links
 
 - **Try the app:** https://crewtopia.vercel.app
+- **Video Demo (1 min. - A2A + Agent ID Path):** https://www.youtube.com/watch?v=EJhLlVWbzHc
+- **Video Demo (2 min. - Human Path):** https://x.com/CrewtopiaAI/status/2126848023942877294?a=b-SiV2vheKt8eHLxTJ8&s=20
 
 ## Others give you one. We give you a team.
 
