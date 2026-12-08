@@ -6,6 +6,7 @@ import LivePreview from './LivePreview';
 import Features from './Features';
 import Teams from './Teams';
 import Benefits from './Benefits';
+import AgentReadme from './AgentReadme';
 import Pricing from './Pricing';
 import Faq from './Faq';
 import Footer from './Footer';
@@ -21,6 +22,7 @@ export default function Landing() {
       <Benefits />
       {/* <HowItWorks /> — chat-teaser hidden for now */}
       {/* <Pricing /> — hire CTA hidden for now */}
+      <AgentReadme />
       <Faq />
       <Footer />
     </main>

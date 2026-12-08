@@ -6,21 +6,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import Hexbot from '../Hexbot';
 import { brandName } from '@/lib/site';
-import { getChainConfig, DEFAULT_CHAIN_KEY } from '@/lib/chains';
-
-/** Single-network app: static mainnet badge (no switcher — one backend, one chain). */
-function NetworkBadge({ compact = false }: { compact?: boolean }) {
-  const cfg = getChainConfig(DEFAULT_CHAIN_KEY);
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2.5 ${compact ? 'py-1 text-xs' : 'py-1.5 text-xs'} font-bold text-navy`}
-      title={`Live on ${cfg.label}`}
-    >
-      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-      {cfg.short}
-    </span>
-  );
-}
 
 const MOBILE_LINKS: [string, string][] = [
   ['Teams', '/#team'],
@@ -155,10 +140,8 @@ export default function Navbar() {
         >
           Launch app
         </Link>
-        <NetworkBadge />
       </div>
       <div className="flex items-center gap-2 md:hidden">
-        <NetworkBadge compact />
         <Link
           href="/app"
           className="rounded-xl bg-navy px-3 py-2 text-sm font-semibold text-white"
