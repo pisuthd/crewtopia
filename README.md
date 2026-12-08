@@ -112,7 +112,7 @@ Browse every hire: [hires](https://crewtopia.vercel.app/explorer).
 | Dev registration | [#422691](https://8004scan.io/agents/bsc/422691) |
 | ERC-8004 Identity | [`0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`](https://bscscan.com/address/0x8004A169FB4a3325136EB29fA0ceB6D2e539a432) |
 | ERC-8004 Reputation | [`0x8004BAa17C55a88189AE136b182e5fdA19dE9b63`](https://bscscan.com/address/0x8004BAa17C55a88189AE136b182e5fdA19dE9b63) |
-| ERC-8183 Commerce (escrow) | [`0xea4daa3100a767e86fded867729ae7446476eba6`](https://bscscan.com/address/0xea4daa3100a767e86fded867729ae7446476eba6) — every Create Job, Set Budget, Fund, and Settle lands here |
+| ERC-8183 Commerce (escrow) | [`0xea4daa3100a767e86fded867729ae7446476eba6`](https://bscscan.com/address/0xea4daa3100a767e86fded867729ae7446476eba6) — every Create Job, Set Budget, Fund, and Settle lands here. Example traction: [createJob 57282](https://bscscan.com/tx/0xe06bf024f2d60dbbca688ce02813475b273606e9f8c47c0a2a66fddbfa4da996) (image hire) and [fund 57283](https://bscscan.com/tx/0x816b42d1f8da02fbecf8c476c638118a8bed1410b04c6d3c6b295a10eb4cfff4) (video hire) |
 | U (payment token) | [`0xcE24439F2D9C6a2289F741120FE202248B666666`](https://bscscan.com/address/0xcE24439F2D9C6a2289F741120FE202248B666666) |
 
 Payment unit: **U** on BNB mainnet — Dev 1 / Image 2 / Voice 3 / Video 6
