@@ -5,13 +5,15 @@ import { getChainConfig } from '@/lib/chains';
 import { useNetwork } from '@/lib/network';
 
 const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') ?? '';
+const PAGE = 20;
+const LIMIT_MAX = 50;
 
 interface Hire {
   taskId: string;
   team: string;
   teamId: string;
   buyer: string;
-  /** SPACE ID handle when the buyer wallet has one (mainnet). */
+  /** SPACE ID handle when the buyer wallet has one (mainnet). Shown with .ai suffix. */
   handle?: string | null;
   minutes: number;
   totalU: string;
@@ -39,16 +41,47 @@ const STATUS_STYLE: Record<string, string> = {
   ended: 'bg-gray-100 text-ink/60',
 };
 
+const TEAMS = ['dev-crew', 'voice-crew', 'image-crew', 'video-crew'];
+const SOURCES = ['app', 'a2a'];
+const STATUSES = ['working', 'funding', 'ended'];
+
+function Pill({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`rounded-full px-3 py-1 font-mono text-[11px] font-bold uppercase transition ${
+        active ? 'bg-navy text-white' : 'bg-mist text-ink/60 hover:text-navy'
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
 export default function Explorer() {
   const [hires, setHires] = useState<Hire[] | null>(null);
   const [total, setTotal] = useState<number | null>(null);
+  const [limit, setLimit] = useState(PAGE);
+  const [team, setTeam] = useState<string | null>(null);
+  const [source, setSource] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+  const [showPast, setShowPast] = useState(false);
   const { chainKey } = useNetwork();
   const cfg = getChainConfig(chainKey);
   const commerce = cfg.contracts.commerce;
 
   useEffect(() => {
     let alive = true;
-    fetch(`${API}/rent/io/hires`, { cache: 'no-store' })
+    fetch(`${API}/rent/io/hires?limit=${limit}`, { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((b) => {
         if (!alive) return;
@@ -64,9 +97,17 @@ export default function Explorer() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [limit]);
 
-  const totalU = (hires ?? []).reduce((sum, h) => sum + (Number(h.totalU) || 0), 0);
+  const all = hires ?? [];
+  const filtered = all.filter(
+    (h) =>
+      (!team || h.teamId === team) &&
+      (!source || (h.source ?? 'app') === source) &&
+      (!status || h.status === status) &&
+      (showPast || h.status !== 'ended'),
+  );
+  const totalU = all.reduce((sum, h) => sum + (Number(h.totalU) || 0), 0);
 
   return (
     <section id="explorer" className="mx-auto max-w-6xl px-6 pb-14 pt-4 md:pb-20 md:pt-6">
@@ -89,8 +130,44 @@ export default function Explorer() {
           </div>
         )}
       </div>
-      <div className="mt-10 overflow-x-auto rounded-2xl border border-gray-200">
-        <table className="w-full min-w-[640px] text-left text-sm">
+
+      {hires !== null && hires.length > 0 && (
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+          <Pill active={team === null} onClick={() => setTeam(null)}>
+            All teams
+          </Pill>
+          {TEAMS.map((t) => (
+            <Pill key={t} active={team === t} onClick={() => setTeam(team === t ? null : t)}>
+              {t.replace('-crew', '')}
+            </Pill>
+          ))}
+          <span className="mx-1 text-ink/30">·</span>
+          <Pill active={source === null} onClick={() => setSource(null)}>
+            App + A2A
+          </Pill>
+          {SOURCES.map((s) => (
+            <Pill key={s} active={source === s} onClick={() => setSource(source === s ? null : s)}>
+              {s}
+            </Pill>
+          ))}
+          <span className="mx-1 text-ink/30">·</span>
+          <Pill active={status === null} onClick={() => setStatus(null)}>
+            Any status
+          </Pill>
+          {STATUSES.map((s) => (
+            <Pill key={s} active={status === s} onClick={() => setStatus(status === s ? null : s)}>
+              {s}
+            </Pill>
+          ))}
+          <span className="mx-1 text-ink/30">·</span>
+          <Pill active={showPast} onClick={() => setShowPast(!showPast)}>
+            Past hires
+          </Pill>
+        </div>
+      )}
+
+      <div className="mt-6 overflow-x-auto rounded-2xl border border-gray-200">
+        <table className="w-full min-w-[560px] text-left text-sm">
           <thead>
             <tr className="border-b border-gray-200 bg-mist font-mono text-[11px] uppercase tracking-widest text-ink/60">
               <th className="px-4 py-3 font-semibold">Team</th>
@@ -99,21 +176,40 @@ export default function Explorer() {
               <th className="px-4 py-3 font-semibold">Time</th>
               <th className="px-4 py-3 font-semibold">Budget</th>
               <th className="px-4 py-3 font-semibold">Status</th>
-              <th className="px-4 py-3 font-semibold">Job</th>
             </tr>
           </thead>
           <tbody>
             {hires === null && (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-ink/60">
+                <td colSpan={6} className="px-4 py-8 text-center text-ink/60">
                   Loading onchain hires…
                 </td>
               </tr>
             )}
             {hires !== null &&
-              hires.map((h) => (
+              filtered.map((h) => (
                 <tr key={`${h.jobId}-${h.taskId}`} className="border-b border-gray-100 last:border-0">
-                  <td className="px-4 py-3 font-bold text-navy">{h.team}</td>
+                  <td className="px-4 py-3 font-bold text-navy">
+                    {h.team}{' '}
+                    {commerce ? (
+                      <a
+                        href={`${cfg.explorer}/address/${commerce}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-mono text-xs font-semibold text-cta no-underline hover:underline"
+                        title={`Escrow job ${h.jobId} on ${cfg.label}`}
+                      >
+                        ↗
+                      </a>
+                    ) : (
+                      <span
+                        className="font-mono text-xs text-ink/50"
+                        title={`Job ${h.jobId} — contract pending on ${cfg.label}`}
+                      >
+                        #{h.jobId}
+                      </span>
+                    )}
+                  </td>
                   <td className="px-4 py-3 font-mono text-xs text-ink" title={h.buyer}>
                     {h.handle ? (
                       <a
@@ -123,7 +219,7 @@ export default function Explorer() {
                         className="font-bold text-navy hover:underline"
                         title={`Agent ID ${h.handle} · wallet ${h.buyer}`}
                       >
-                        {h.handle}
+                        {h.handle}.ai
                       </a>
                     ) : (
                       short(h.buyer)
@@ -143,35 +239,30 @@ export default function Explorer() {
                       {h.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
-                    {commerce ? (
-                      <a
-                        href={`${cfg.explorer}/address/${commerce}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-mono text-xs font-semibold text-cta underline hover:no-underline"
-                        title={`Escrow job ${h.jobId} on ${cfg.label}`}
-                      >
-                        #{h.jobId} ↗
-                      </a>
-                    ) : (
-                      <span className="font-mono text-xs text-ink/50" title={`Job ${h.jobId} — contract pending on ${cfg.label}`}>
-                        #{h.jobId}
-                      </span>
-                    )}
-                  </td>
                 </tr>
               ))}
-            {hires !== null && hires.length === 0 && (
+            {hires !== null && filtered.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-ink/60">
-                  No hires yet — be the first to put a team to work.
+                <td colSpan={6} className="px-4 py-8 text-center text-ink/60">
+                  No hires match — clear a filter or be the first to put a team to work.
                 </td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
+
+      {hires !== null && (total ?? hires.length) > limit && limit < LIMIT_MAX && (
+        <div className="mt-6 text-center">
+          <button
+            type="button"
+            onClick={() => setLimit(LIMIT_MAX)}
+            className="rounded-full border border-gray-200 px-5 py-2 font-mono text-xs font-bold text-navy hover:border-navy"
+          >
+            Show more ({(total ?? hires.length) - limit} more)
+          </button>
+        </div>
+      )}
     </section>
   );
 }

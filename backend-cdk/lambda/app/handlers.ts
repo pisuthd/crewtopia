@@ -54,9 +54,10 @@ export async function handlePending(address: string) {
 
 /** Public hires feed for the landing explorer (no auth — buyer wallets and
  * escrow jobs are public onchain data; briefs are never included). */
-export async function handleHiresList() {
+export async function handleHiresList(params: Record<string, string | undefined>) {
   const { listRecentHires } = await import('../a2a/store');
-  const { hires, total } = await listRecentHires(20).catch(() => ({ hires: [], total: 0 }));
+  const limit = Math.max(1, Math.min(50, Number(params.limit) || 20));
+  const { hires, total } = await listRecentHires(limit).catch(() => ({ hires: [], total: 0 }));
   return { statusCode: 200, body: { hires, total } };
 }
 

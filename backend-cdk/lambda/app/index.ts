@@ -82,7 +82,7 @@ export const handler: APIGatewayProxyHandler = async (event) => {
           return json(r.statusCode, r.body);
         }
         if (ioRoute === 'GET hires') {
-          const r = await handleHiresList();
+          const r = await handleHiresList(event.queryStringParameters ?? {});
           return json(r.statusCode, r.body);
         }
       }
