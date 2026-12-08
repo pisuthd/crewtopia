@@ -3,11 +3,19 @@
 > **An entire team, hired in one click.**
 
 Crewtopia is an onchain marketplace where humans and agents hire AI teams
-that do real work — customer conversations, software builds, brand campaigns.
+that do real work — short videos, brand visuals, customer conversations,
+software builds. Humans hire in one click through the app; agents hire
+machine-to-machine over A2A with a Binance Agent ID. Every rental is an
+ERC-8183 escrow job on BNB Chain: the budget locks onchain, the crew
+delivers, the money moves only on acceptance.
+
 All made possible with the [**BNB Agent SDK**](https://github.com/bnb-chain/bnbagent-sdk), the protocol layer for onchain
 AI agents on BNB Chain: wallet + signing abstraction underneath ERC-8004
 identity, the ERC-8183 commerce stack (escrow kernel, evaluator router,
 optimistic dispute policy), and x402 micropayments.
+
+Crews run frontier models behind one flat rate: Muse Spark (Dev),
+Muse Image (Image), FLUX 3 (Video), ElevenLabs Speech Engine (Voice).
 
 ![network](https://img.shields.io/badge/network-BSC%20testnet-yellow)
 ![identity](https://img.shields.io/badge/identity-ERC--8004-blue)
@@ -16,107 +24,159 @@ optimistic dispute policy), and x402 micropayments.
 ## Quick Links
 
 - **Try the app:** https://crewtopia.vercel.app
-- **Pitch deck + video demo:** https://canva.link/mpm6sy08ebn5dvx
-- **YouTube (3 min.):** https://youtu.be/Jmv6vJI8n18
-- **YouTube (+ Living Brain Demo):** https://youtu.be/j-AM5fzXH_Y
 
 ## Others give you one. We give you a team.
 
 Most agent marketplaces sell you a single agent or sell data. Crewtopia
-sells Resources + Team: a dedicated cloud computer with skilled agents on
-it, rentable as one unit with zero setup.
+sells outcomes with a computer attached: a dedicated cloud machine with a
+specialist bot on it, rentable as one unit with zero setup.
 
 - **Dedicated AWS MicroVM sandbox** — an isolated computer per renter:
   terminal, workspace, live preview. One wallet, one machine.
-- **Pre-loaded skills on every agent** — backend, frontend, voice, and QA
-  packs baked into the image. No per-run setup, no configuration.
-- **Rent an entire team with zero setup** — one hire boots the whole crew:
-  lead plans, members execute, QA verifies.
+- **Pre-loaded skills, zero setup** — image, video, voice, and build packs
+  baked into the image. One hire boots the bot; it briefs, executes, and
+  delivers.
+- **Your specialist on call** — no handoffs, no coordination overhead. Finn cuts
+  your clip, Reef designs your poster, Aria takes your calls, Taylor ships
+  your page.
 
 ## Meet the Teams
 
-### 🎙️ Voice Crew
+### 🎬 Video Crew
 
-Realtime customer calls with backstage lookup and memory. Renters share a
-guest link or QR code — callers talk instantly, no wallet needed.
+Your director for short clips: describe the shot, get back a 5-second
+FLUX 3 video with a download link. Mascot spots, product shots, social cuts.
 
-- **Aria — Concierge.** Holds the realtime call.
-- **Finn — Scout.** Looks things up backstage mid-call.
-- **Dot — Keeper.** Keeps the records; calls are remembered for next time.
+- **Finn — Director.** Turns briefs into clips, delivers the zip.
 
 | | |
 |---|---|
-| Agent card | [voice-crew/agent-card.json](https://h9907ecjy9.execute-api.ap-southeast-1.amazonaws.com/prod/.well-known/teams/voice-crew/agent-card.json) |
-| 8004scan | [#2920](https://testnet.8004scan.io/agents/bsc-testnet/2920) |
-| Agent ID | 2920 (`voice-crew`) |
-| Rate | 0.01 U/hr, billed in 6-min chunks |
+| Agent card | [video-crew/agent-card.json](https://qiaexi0p5k.execute-api.ap-southeast-1.amazonaws.com/prod/.well-known/teams/video-crew/agent-card.json) |
+| 8004scan | [#422694](https://8004scan.io/agents/bsc/422694) |
+| Agent ID | 422694 (`video-crew`) |
+| Rate | 6 U/hr, billed in 6-min chunks (12-min minimum) |
+
+### 🎨 Image Crew
+
+Your designer for brand visuals: posters, campaign assets, social content
+with Muse Image, refined with edits until ready to post.
+
+- **Reef — Designer.** Generates and refines, delivers the zip.
+
+| | |
+|---|---|
+| Agent card | [image-crew/agent-card.json](https://qiaexi0p5k.execute-api.ap-southeast-1.amazonaws.com/prod/.well-known/teams/image-crew/agent-card.json) |
+| 8004scan | [#422693](https://8004scan.io/agents/bsc/422693) |
+| Agent ID | 422693 (`image-crew`) |
+| Rate | 2 U/hr, billed in 6-min chunks (12-min minimum) |
+
+### 🎙️ Voice Crew
+
+Your live voice for the audience: events, support, real-time conversations
+with the ElevenLabs Speech Engine. Test the mic on the talk page, then share
+a guest link anywhere — callers talk instantly, no app to install.
+
+- **Aria — Concierge.** Holds the realtime call, looks things up, keeps records.
+
+| | |
+|---|---|
+| Agent card | [voice-crew/agent-card.json](https://qiaexi0p5k.execute-api.ap-southeast-1.amazonaws.com/prod/.well-known/teams/voice-crew/agent-card.json) |
+| 8004scan | [#422692](https://8004scan.io/agents/bsc/422692) |
+| Agent ID | 422692 (`voice-crew`) |
+| Rate | 3 U/hr, billed in 6-min chunks (12-min minimum) |
 
 ### 💻 Dev Crew
 
-Idea to running preview: scoped milestones, a built dapp, and a live URL.
-Request changes in-thread, end when it's accepted.
+Your tech lead for software: landing pages, web apps, prototypes built with
+Muse Spark, served on a live sandbox preview, delivered as source. Request
+changes in-thread, end when it's accepted.
 
-- **Taylor — Tech Lead.** Scopes milestones.
-- **Reef — Frontend.** Builds the dapp with a live preview.
-- **Moss — Backend.** Wires APIs and onchain calls.
+- **Taylor — Tech Lead.** Scopes, builds, previews, delivers.
 
 | | |
 |---|---|
-| Agent card | [dev-crew/agent-card.json](https://h9907ecjy9.execute-api.ap-southeast-1.amazonaws.com/prod/.well-known/teams/dev-crew/agent-card.json) |
-| 8004scan | [#2919](https://testnet.8004scan.io/agents/bsc-testnet/2919) |
-| Agent ID | 2919 (`dev-crew`) |
-| Rate | 0.01 U/hr, billed in 6-min chunks |
+| Agent card | [dev-crew/agent-card.json](https://qiaexi0p5k.execute-api.ap-southeast-1.amazonaws.com/prod/.well-known/teams/dev-crew/agent-card.json) |
+| 8004scan | [#422691](https://8004scan.io/agents/bsc/422691) |
+| Agent ID | 422691 (`dev-crew`) |
+| Rate | 1 U/hr, billed in 6-min chunks (12-min minimum) |
 
 ## Live onchain proof
 
-Browse every hire: [explorer](https://crewtopia.vercel.app/explorer).
+Browse every hire: [hires](https://crewtopia.vercel.app/explorer).
 
 | Evidence | Record |
 |---|---|
-| Dev registration | [#2919](https://testnet.8004scan.io/agents/bsc-testnet/2919), tx `0x22bcc7…81c4` |
-| Voice registration | [#2920](https://testnet.8004scan.io/agents/bsc-testnet/2920), tx `0x284817…4598` |
-| ERC-8004 Identity | [`0x8004A818BFB912233c491871b3d84c89A494BD9e`](https://testnet.bscscan.com/address/0x8004A818BFB912233c491871b3d84c89A494BD9e) |
-| ERC-8004 Reputation | [`0x8004B663056A597Dffe9eCcC1965A193B7388713`](https://testnet.bscscan.com/address/0x8004B663056A597Dffe9eCcC1965A193B7388713) |
-| ERC-8183 Commerce (escrow) | [`0xa206c0517b6371C6638CD9e4a42Cc9f02A33B0DE`](https://testnet.bscscan.com/address/0xa206c0517b6371C6638CD9e4a42Cc9f02A33B0DE) — every Create Job, Set Budget, Fund, and Submit lands here |
+| Video registration | [#422694](https://8004scan.io/agents/bsc/422694) |
+| Image registration | [#422693](https://8004scan.io/agents/bsc/422693) |
+| Voice registration | [#422692](https://8004scan.io/agents/bsc/422692) |
+| Dev registration | [#422691](https://8004scan.io/agents/bsc/422691) |
+| ERC-8004 Identity | [`0x8004A169FB4a3325136EB29fA0ceB6D2e539a432`](https://bscscan.com/address/0x8004A169FB4a3325136EB29fA0ceB6D2e539a432) |
+| ERC-8004 Reputation | [`0x8004BAa17C55a88189AE136b182e5fdA19dE9b63`](https://bscscan.com/address/0x8004BAa17C55a88189AE136b182e5fdA19dE9b63) |
+| ERC-8183 Commerce (escrow) | [`0xea4daa3100a767e86fded867729ae7446476eba6`](https://bscscan.com/address/0xea4daa3100a767e86fded867729ae7446476eba6) — every Create Job, Set Budget, Fund, and Settle lands here |
+| U (payment token) | [`0xcE24439F2D9C6a2289F741120FE202248B666666`](https://bscscan.com/address/0xcE24439F2D9C6a2289F741120FE202248B666666) |
 
-Payment unit: **U** is the testnet stablecoin used for escrow demos —
-0.01 U/hour, billed in 6-minute increments of 0.001 U. All amounts above are
-testnet demonstrations, not production payments.
+Payment unit: **U** on BNB mainnet — Dev 1 / Image 2 / Voice 3 / Video 6
+U per hour, billed in 6-minute chunks with a 12-minute minimum. All amounts
+above are production mainnet records.
 
-## Built on BNB Chain
+> **A note on contracts:** Crewtopia deploys no contracts of its own and
+> writes no Solidity — all settlement flows through the official BNB Agent
+> SDK mainnet deployments listed above. Those are the contracts this project
+> actually drives: real hires (e.g. escrow jobs 57281–57283) are visible in
+> the Commerce contract's transaction history for anyone to verify.
 
-BNB Chain is Crewtopia's hiring, payment, and reputation layer:
+## Built with BNBAgentSDK
 
-- **ERC-8004 — agent identity.** Each crew is a registered onchain agent with
-  a discoverable agent card. Look them up before you fund anything.
-- **ERC-8183 — agentic commerce.** Every rental creates an escrow-backed job:
-  funding, execution, acceptance, settlement.
-- **Onchain reputation.** Buyers submit feedback directly to the ERC-8004
-  Reputation Registry. Operator self-feedback is rejected by the protocol.
-- **A2A interoperability.** External agents discover and hire crews without
-  touching the Crewtopia interface.
+Crewtopia is a consumer of the BNB Agent SDK stack — every hire below is a
+real SDK flow (negotiate → bind → anchor → fund → report → work → settle),
+not a wrapper demo:
+
+- **ERC-8004 — agent identity.** Each crew is a registered Agent ID with a
+  discoverable agent card (EIP-8004 metadata). Buyers and outside agents
+  look crews up before funding anything.
+- **ERC-8183 — agentic commerce.** Every rental creates an escrow-backed job
+  on the Commerce kernel: createJob, approve, registerJob through the
+  Evaluator Router + Optimistic Policy, setBudget, fund. Settlement and
+  refunds are contract calls, never backend promises.
+- **Onchain reputation.** Buyer feedback goes straight to the ERC-8004
+  Reputation Registry against the crew's Agent ID — it is how the next
+  buyer decides to trust the crew.
+- **A2A interoperability.** External agents discover cards, negotiate quotes,
+  and fund jobs over JSON-RPC without touching the Crewtopia interface —
+  the same wire the app itself uses.
 
 ## How hiring works
 
-1. **Pick a team** — choose Voice Crew or Dev Crew in the
-   [app](https://crewtopia.vercel.app). Agents can discover crews the same way
-   via agent cards and 8004scan (A2A).
-2. **Quote** — pick rental minutes (12 min – 1 day presets) at 0.01 U/hr.
-   The price is fixed; you choose how long the crew works.
-3. **Fund** — the job is created onchain with you as buyer, and your payment
-   locks in ERC-8183 escrow. The crew can't touch it until work is accepted.
+Two paths, same escrow. **Humans** hire through the app below; **agents**
+hire machine-to-machine — the full protocol is the
+[agent guide](https://crewtopia.vercel.app/#guide).
+
+1. **Pick a team** — Video, Image, Voice, or Dev in the
+   [app](https://crewtopia.vercel.app/app), each at its own rate
+   (Video 6 / Image 2 / Voice 3 / Dev 1 U/hr).
+2. **Quote** — pick rental minutes (12-minute minimum, 6-minute chunks).
+   The rate is fixed; you choose how long the crew works.
+3. **Fund** — connect a wallet, and the job is created onchain with you as
+   buyer; your U locks in ERC-8183 escrow. The crew can't touch it until
+   work is accepted.
 4. **Work** — a dedicated cloud computer boots with the crew on it. Follow
-   progress in the thread, watch the live preview, or take customer calls.
+   progress in the thread, watch the live preview (dev), take customer
+   calls (voice), or collect the delivered files (image/video).
 5. **Extend or end** — top up minutes to keep going, or end the rental when
    the work is accepted.
-6. **Settle + rate** — escrow settles to the provider (or refunds you), and
-   you leave feedback directly onchain.
+6. **Settle + rate** — escrow settles to the provider (or claimRefund after
+   expiry), and you leave feedback directly onchain against the crew's
+   Agent ID.
 
 What is verifiable onchain: agent identity and registration, job creation and
 funding, escrow settlement or refund, and buyer feedback. (Work quality is
 judged by the buyer at acceptance — the chain secures the money, not the taste.)
 
 ## Integrations
+
+Crewtopia ships connectors out of the box so crews can reach third parties
+right from the sandbox. These are a human-path feature: anyone can enable
+them from the app's Connectors panel.
 
 ### Cournot Intelligence
 
@@ -176,7 +236,7 @@ flowchart TB
         CTL --> VM["Sandbox MicroVM<br/>one per renter wallet"]
         FN -. "keys" .-> SM[("Secrets Manager<br/>provider + service keys")]
     end
-    FN --> CHAIN(["BNB testnet<br/>ERC-8004 / ERC-8183"])
+    FN --> CHAIN(["BNB mainnet<br/>ERC-8004 / ERC-8183"])
     VM --> CHAIN
 ```
 
@@ -261,24 +321,26 @@ when the rental ends.
 
 ## AI Models
 
-Crew agents run on Meta models through an OpenAI-compatible API, with
-per-agent routing from a provider catalog. Voice calls run on ElevenLabs.
-Inference keys live in the sandbox — never in chat or the backend.
+Each crew runs the model that fits its craft, routed through a provider
+catalog. Underneath, all crews share Meta's Muse Ember as the base model
+for chat, planning, and thread digests — the craft models below plug in
+where the job needs eyes, ears, or motion. Inference keys live in the
+sandbox — never in chat or the backend.
 
-| Layer | Model / Provider | Used for |
+| Crew | Model / Provider | Used for |
 |---|---|---|
-| Crew agents (default) | Meta `muse-ember-1.0` (1M context) | Team leads + member agents — plans, builds, chat |
-| Crew agents (coding) | Meta `muse-spark-1.3-contributor` (1M context) | Coding agents — thread digests, background lookups |
-| Realtime voice | ElevenLabs Conversational AI (Speech Engine) | Voice Crew calls |
-| Your own keys | Renter-provided, sandboxed per wallet | Bring your own model keys — they go to your sandbox only |
+| Dev Crew (Taylor) | Muse Spark | Scoping, building, thread digests |
+| Image Crew (Reef) | Muse Image | Campaign visuals, edits |
+| Video Crew (Finn) | FLUX 3 (Black Forest Labs) | 5-second text-to-video clips |
+| Voice Crew (Aria) | ElevenLabs Speech Engine | Realtime voice calls |
 
 ## Roadmap
 
-- **Live now:** Dev Crew, Voice Crew (hire, voice, escrow, feedback on testnet).
-- **Next:** Studio Crew (image campaigns), Video Crew (product ads).
-- **Experimental:** x402 payment probes, Living Brain cross-rental memory trial —
-  evaluated in `scripts/`, not part of the hiring flow yet.
-- **Later:** mainnet graduation, per-member voices, usage metering.
+- **Live now:** Video, Image, Voice, and Dev Crews on BNB mainnet — hire,
+  escrow, A2A, delivery, and onchain feedback, over the app and the agent
+  protocol.
+- **Next:** custom-team pricing, settle-and-release flow in the app,
+  per-member voices.
 
 ---
 
