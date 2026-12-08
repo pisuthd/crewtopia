@@ -74,7 +74,6 @@ export default function Explorer() {
   const [team, setTeam] = useState<string | null>(null);
   const [source, setSource] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
-  const [showPast, setShowPast] = useState(false);
   const { chainKey } = useNetwork();
   const cfg = getChainConfig(chainKey);
   const commerce = cfg.contracts.commerce;
@@ -104,8 +103,7 @@ export default function Explorer() {
     (h) =>
       (!team || h.teamId === team) &&
       (!source || (h.source ?? 'app') === source) &&
-      (!status || h.status === status) &&
-      (showPast || h.status !== 'ended'),
+      (!status || h.status === status),
   );
   const totalU = all.reduce((sum, h) => sum + (Number(h.totalU) || 0), 0);
 
@@ -159,10 +157,6 @@ export default function Explorer() {
               {s}
             </Pill>
           ))}
-          <span className="mx-1 text-ink/30">·</span>
-          <Pill active={showPast} onClick={() => setShowPast(!showPast)}>
-            Past hires
-          </Pill>
         </div>
       )}
 
