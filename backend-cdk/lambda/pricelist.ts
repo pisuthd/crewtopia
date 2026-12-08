@@ -1,6 +1,6 @@
-// Rental pricelist for Crewtopia teams (testnet U).
-// Flat rate: 0.01 U/hour for the WHOLE team, billed in 6-minute chunks
-// (0.001 U). On-chain settle pays the full chunk budget (no prorated payout
+// Rental pricelist for Crewtopia teams.
+// Per-team rate, billed in 6-minute chunks (1/10th of the hourly rate).
+// On-chain settle pays the full chunk budget (no prorated payout
 // exists on receipts), so quotes round requested time UP to whole chunks.
 // Sessions chain via A2A contextId (same workspace resumed); stop = buyer
 // doesn't renew; unused escrow returns via claimRefund after expiry.
@@ -44,7 +44,7 @@ export const DEV_TEAM: TeamDef = {
   members: [
     { role: 'pm', name: 'Taylor', title: 'Tech Lead', focus: 'Scope, build, serve preview, deliver. Works solo.' },
   ],
-  rateUPerHour: '0.01',
+  rateUPerHour: '1',
   status: 'available',
 };
 
@@ -77,7 +77,7 @@ export const VOICE_TEAM: TeamDef = {
   members: [
     { role: 'concierge', name: 'Aria', title: 'Concierge', focus: 'Live voice conversation plus lookup and memory. Works solo.' },
   ],
-  rateUPerHour: '0.01',
+  rateUPerHour: '3',
   status: 'available',
 };
 
@@ -92,8 +92,7 @@ export const IMAGE_TEAM: TeamDef = {
   members: [
     { role: 'generator', name: 'Reef', title: 'Designer', focus: 'Text-to-image, edits, anchored series. Works solo.' },
   ],
-  // Testnet flat (same as every team); mainnet menu (2 U/hr) lands at launch review.
-  rateUPerHour: '0.01',
+  rateUPerHour: '2',
   status: 'available',
 };
 
@@ -108,8 +107,7 @@ export const VIDEO_TEAM: TeamDef = {
   members: [
     { role: 'director', name: 'Finn', title: 'Director', focus: 'Text-to-video 5s clips, product shots. Works solo.' },
   ],
-  // Testnet flat (same as every team); mainnet menu (6 U/hr) lands at launch review.
-  rateUPerHour: '0.01',
+  rateUPerHour: '6',
   status: 'available',
 };
 
@@ -132,7 +130,6 @@ export const TEAM_ID = DEV_TEAM.agentName; // registered on-chain agent name —
 export const TEAM_DISPLAY = DEV_TEAM.display;
 export const RATE_U_PER_HOUR = DEV_TEAM.rateUPerHour;
 export const CHUNK_SECONDS = 360;
-export const CHUNK_WEI = 1_000_000_000_000_000n; // 0.001 U
 export const MAX_CHUNKS = 1680; // 7d cap per quote; VMs recycle every 8h (backup restores, clock continues)
 
 export const TEAM_ROLES = DEV_TEAM.roles;
@@ -182,6 +179,14 @@ function parseBudgetU(budgetU: unknown): bigint | null {
   return BigInt(whole) * 10n ** DECIMALS + BigInt((frac + '0'.repeat(18)).slice(0, 18));
 }
 
+/** Wei per 6-min chunk for a team rate (rate is U/hr, chunk = 1/10 hr). */
+export function chunkWeiForRate(rateUPerHour: string): bigint {
+  const rateWei = parseBudgetU(rateUPerHour) ?? 0n;
+  const chunk = rateWei / 10n;
+  if (chunk <= 0n) throw new Error(`bad rate '${rateUPerHour}'`);
+  return chunk;
+}
+
 /** Rental PM: duration → chunks (rounded up), capped by budgetU and MAX_CHUNKS.
  * minutesOverride wins when given (app-confirmed rental time); otherwise the
  * duration is parsed out of the brief text, else one chunk. */
@@ -194,11 +199,12 @@ export function buildQuote(brief: string, budgetU?: unknown, minutesOverride?: n
   const minutes = explicit ?? parsed ?? CHUNK_SECONDS / 60;
   const source: 'explicit' | 'parsed' | 'default' =
     explicit !== undefined ? 'explicit' : parsed !== null ? 'parsed' : 'default';
+  const chunkWei = chunkWeiForRate(team.rateUPerHour);
   let chunks = Math.max(1, Math.ceil((minutes * 60) / CHUNK_SECONDS));
   const cap = parseBudgetU(budgetU);
-  if (cap !== null) chunks = Math.min(chunks, Number(cap / CHUNK_WEI));
+  if (cap !== null) chunks = Math.min(chunks, Number(cap / chunkWei));
   chunks = Math.min(Math.max(chunks, 1), MAX_CHUNKS);
-  const totalWei = CHUNK_WEI * BigInt(chunks);
+  const totalWei = chunkWei * BigInt(chunks);
   const fundedSeconds = chunks * CHUNK_SECONDS;
   return {
     team: team.agentName,
@@ -208,7 +214,7 @@ export function buildQuote(brief: string, budgetU?: unknown, minutesOverride?: n
     network: 'bsc-testnet',
     rateUPerHour: team.rateUPerHour,
     chunkSeconds: CHUNK_SECONDS,
-    chunkU: weiToU(CHUNK_WEI),
+    chunkU: weiToU(chunkWei),
     chunks,
     fundedSeconds,
     totalU: weiToU(totalWei),

@@ -44,6 +44,8 @@ export interface HireRow {
   team: string;
   teamId: string;
   buyer: string;
+  /** SPACE ID Agent ID handle for the buyer wallet, when one exists (mainnet). */
+  handle?: string | null;
   minutes: number;
   totalU: string;
   status: string;
@@ -51,6 +53,34 @@ export interface HireRow {
   createdAt: string;
   /** Hiring surface: app UI vs headless A2A agent. */
   source: 'app' | 'a2a';
+}
+
+/** SPACE ID reverse-resolution cache: handle lookups never change once
+ * registered, so cache hits (and 404s) for a day. Fail-open everywhere. */
+const handleCache = new Map<string, { handle: string | null; at: number }>();
+const HANDLE_TTL_MS = 24 * 3600_000;
+
+async function reverseResolveHandle(wallet: string): Promise<string | null> {
+  const addr = wallet.toLowerCase();
+  if (!/^0x[0-9a-f]{40}$/.test(addr)) return null;
+  const hit = handleCache.get(addr);
+  if (hit && Date.now() - hit.at < HANDLE_TTL_MS) return hit.handle;
+  let handle: string | null = null;
+  try {
+    const r = await fetch(`https://agentid.prd.space.id/v1/addresses/${addr}`, {
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (r.status === 200) {
+      const j = (await r.json().catch(() => null)) as { handle?: unknown } | null;
+      if (typeof j?.handle === 'string' && j.handle) handle = j.handle;
+    }
+    // 404 = no handle. Anything else: treat as no handle, retry next TTL.
+  } catch {
+    // Fail-open: feed must survive SPACE ID outages. Don't cache errors.
+    return hit?.handle ?? null;
+  }
+  handleCache.set(addr, { handle, at: Date.now() });
+  return handle;
 }
 
 export async function listRecentHires(limit = 20): Promise<{ hires: HireRow[]; total: number }> {
@@ -63,17 +93,24 @@ export async function listRecentHires(limit = 20): Promise<{ hires: HireRow[]; t
   const { resolveTeamFor } = await import('../teamStore');
   const hires = await Promise.all(
     items.slice(0, Math.max(1, Math.min(limit, 50))).map(async (t) => {
-      let team = t.quote?.displayName ?? t.teamId ?? 'Dev Crew';
-      try {
-        team = (await resolveTeamFor(t.teamId, t.buyer)).display;
-      } catch {
-        // keep the quote snapshot for unknown teams
-      }
+      const fallbackTeam = t.quote?.displayName ?? t.teamId ?? 'Dev Crew';
+      const buyer = (t.buyer ?? '').toLowerCase();
+      const [teamOk, handle] = await Promise.all([
+        (async () => {
+          try {
+            return (await resolveTeamFor(t.teamId, t.buyer)).display;
+          } catch {
+            return null; // keep the quote snapshot for unknown teams
+          }
+        })(),
+        reverseResolveHandle(buyer).catch(() => null),
+      ]);
       return {
         taskId: t.taskId,
-        team,
+        team: teamOk ?? fallbackTeam,
         teamId: t.teamId ?? 'dev-crew',
-        buyer: (t.buyer ?? '').toLowerCase(),
+        buyer,
+        handle,
         minutes: Math.round((t.quote?.fundedSeconds ?? 0) / 60),
         totalU: t.quote?.totalU ?? '?',
         status: t.status,

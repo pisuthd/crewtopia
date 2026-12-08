@@ -6,6 +6,34 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import Hexbot from '../Hexbot';
 import { brandName } from '@/lib/site';
+import { useNetwork, useNetworks } from '@/lib/network';
+
+/** Testnet-first network switch. Mainnet unlocks at the launch review. */
+function NetworkToggle({ compact = false }: { compact?: boolean }) {
+  const { chainKey, setChainKey } = useNetwork();
+  const nets = useNetworks();
+  return (
+    <span
+      role="group"
+      aria-label="Network"
+      className={`inline-flex items-center rounded-full border border-gray-200 bg-white p-0.5 ${compact ? 'text-xs' : 'text-xs'}`}
+    >
+      {nets.map((n) => (
+        <button
+          key={n.key}
+          type="button"
+          onClick={() => setChainKey(n.key)}
+          aria-pressed={chainKey === n.key}
+          className={`rounded-full px-2.5 py-1 font-bold transition ${
+            chainKey === n.key ? 'bg-navy text-white' : 'text-ink/60 hover:text-navy'
+          }`}
+        >
+          {n.short}
+        </button>
+      ))}
+    </span>
+  );
+}
 
 const MOBILE_LINKS: [string, string][] = [
   ['Teams', '/#team'],
@@ -140,8 +168,10 @@ export default function Navbar() {
         >
           Launch app
         </Link>
+        <NetworkToggle />
       </div>
       <div className="flex items-center gap-2 md:hidden">
+        <NetworkToggle compact />
         <Link
           href="/app"
           className="rounded-xl bg-navy px-3 py-2 text-sm font-semibold text-white"

@@ -1,10 +1,9 @@
 'use client';
 
 import { formatUnits, getAddress, type WalletClient } from 'viem';
-import { bscTestnet } from 'viem/chains';
-import { getPublicClient } from './chains';
+import { chainKeyFromId, getChainConfig, getExplorerTxUrl, getPublicClient, type ChainKey } from './chains';
 
-/** U (United Stables) faucet on BNB Testnet — same contract as scripts/probes/0-faucet-claim.ts. */
+/** U (United Stables) faucet — testnet only. Same contract as scripts/probes/0-faucet-claim.ts. */
 export const FAUCET_ADDRESS = getAddress('0x86e9197CC0F76E4e4aaa7082180945196bBAb5D3');
 
 const FAUCET_ABI = [
@@ -24,10 +23,10 @@ export interface FaucetState {
   funded: boolean;
 }
 
-const publicClient = () => getPublicClient();
+const publicClient = (key: ChainKey = 'testnet') => getPublicClient(key);
 
 export async function getFaucetState(address: `0x${string}`): Promise<FaucetState> {
-  const pc = publicClient();
+  const pc = publicClient('testnet');
   const [token, drip] = await Promise.all([
     pc.readContract({ address: FAUCET_ADDRESS, abi: FAUCET_ABI, functionName: 'tokenInstance' }),
     pc.readContract({ address: FAUCET_ADDRESS, abi: FAUCET_ABI, functionName: 'tokenAmount' }),
@@ -49,19 +48,21 @@ export async function getFaucetState(address: `0x${string}`): Promise<FaucetStat
 
 export async function requestTestTokens(client: WalletClient, account: `0x${string}`): Promise<`0x${string}`> {
   // The wallet app can silently drift to another network after connect
-  // (phantom hash, never broadcast). Refuse before signing.
+  // (phantom hash, never broadcast). Refuse before signing. Faucet is
+  // testnet-only — mainnet has no drip.
   const chainId = await client.getChainId();
-  if (chainId !== bscTestnet.id) {
-    throw new Error(`wallet is on chain ${chainId} — switch to BNB Testnet in your wallet and retry`);
+  const key = chainKeyFromId(chainId);
+  if (key !== 'testnet') {
+    throw new Error(`faucet is testnet-only — switch to ${getChainConfig('testnet').label} in your wallet and retry`);
   }
   // Gas comes from our own node with a 20% buffer — the wallet's estimate
   // has produced underpriced txs the network never propagates.
-  const price = await publicClient().getGasPrice();
+  const price = await publicClient('testnet').getGasPrice();
   const hash = await client.writeContract({
     address: FAUCET_ADDRESS,
     abi: FAUCET_ABI,
     functionName: 'requestTokens',
-    chain: bscTestnet,
+    chain: getChainConfig('testnet').viem,
     account,
     gasPrice: (price * BigInt(120)) / BigInt(100),
   });
@@ -69,17 +70,17 @@ export async function requestTestTokens(client: WalletClient, account: `0x${stri
 }
 
 /** True once a node actually sees the tx — guards phantom wallet hashes. */
-export async function txSeen(hash: `0x${string}`): Promise<boolean> {
+export async function txSeen(hash: `0x${string}`, chainKey: ChainKey = 'testnet'): Promise<boolean> {
   try {
-    return (await publicClient().getTransaction({ hash })) !== null;
+    return (await publicClient(chainKey).getTransaction({ hash })) !== null;
   } catch {
     return false;
   }
 }
 
-export async function waitForClaim(hash: `0x${string}`): Promise<void> {
-  const receipt = await publicClient().waitForTransactionReceipt({ hash, timeout: 90_000 });
+export async function waitForClaim(hash: `0x${string}`, chainKey: ChainKey = 'testnet'): Promise<void> {
+  const receipt = await publicClient(chainKey).waitForTransactionReceipt({ hash, timeout: 90_000 });
   if (receipt.status !== 'success') throw new Error(`claim reverted: ${hash}`);
 }
 
-export const explorerTx = (hash: string): string => `https://testnet.bscscan.com/tx/${hash}`;
+export const explorerTx = (hash: string, key: ChainKey = 'testnet'): string => getExplorerTxUrl(hash, key);

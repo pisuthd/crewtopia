@@ -60,7 +60,8 @@ async function main(): Promise<void> {
 
   // 3. wait WORKING.
   let working = false;
-  for (let i = 0; i < 20 && !working; i++) {
+  // Cold boots (fresh VM provision) can take 10+ min — budget 15 min here.
+  for (let i = 0; i < 30 && !working; i++) {
     const r3 = await send({ skill: "web3-task-status", task_id: taskId });
     working = text(r3).includes("status=working");
     if (!working) await new Promise((r) => setTimeout(r, 30000));

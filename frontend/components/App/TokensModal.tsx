@@ -7,6 +7,8 @@ import ModalShell from './ModalShell';
 import WalletModal from './WalletModal';
 import { useWallet } from './WalletContext';
 import { getFaucetState, requestTestTokens, waitForClaim, explorerTx, txSeen, type FaucetState } from '@/lib/tokens';
+import { getChainConfig } from '@/lib/chains';
+import { useNetwork } from '@/lib/network';
 
 interface TokensModalProps {
   open: boolean;
@@ -17,6 +19,8 @@ type Phase = 'checking' | 'ready' | 'requesting' | 'confirming' | 'done';
 
 export default function TokensModal({ open, onClose }: TokensModalProps) {
   const { address, client, isConnected } = useWallet();
+  const { chainKey } = useNetwork();
+  const cfg = getChainConfig(chainKey);
   const [walletOpen, setWalletOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>('checking');
   const [state, setState] = useState<FaucetState | null>(null);
@@ -133,7 +137,17 @@ export default function TokensModal({ open, onClose }: TokensModalProps) {
                 </button>
               </div>
 
-              {!isConnected ? (
+              {!cfg.faucet ? (
+                <div className="mt-4 text-center">
+                  <div className="mx-auto w-fit rounded-2xl bg-wfice p-4">
+                    <Droplets className="h-8 w-8 text-wfink" strokeWidth={2} />
+                  </div>
+                  <p className="mt-3 text-sm font-semibold text-wfnavy">No faucet on {cfg.label}</p>
+                  <p className="mt-1 text-sm text-wfink">
+                    Mainnet uses real $U — fund your wallet from an exchange, then hire as usual.
+                  </p>
+                </div>
+              ) : !isConnected ? (
                 <div className="mt-4 text-center">
                   <div className="mx-auto w-fit rounded-2xl bg-wfice p-4">
                     <Coins className="h-8 w-8 text-wfcta" strokeWidth={2} />
@@ -174,7 +188,7 @@ export default function TokensModal({ open, onClose }: TokensModalProps) {
                         'Submitted, confirming… '
                       )}
                       <a
-                        href={explorerTx(tx)}
+                        href={explorerTx(tx, chainKey)}
                         target="_blank"
                         rel="noreferrer"
                         className="underline hover:no-underline"

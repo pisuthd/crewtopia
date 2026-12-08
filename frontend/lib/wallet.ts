@@ -1,8 +1,7 @@
 'use client';
 
 import { createWalletClient, custom, formatEther, type WalletClient } from 'viem';
-import { bscTestnet } from 'viem/chains';
-import { BNB_TESTNET_ID, getAddChainParams, getPublicClient } from './chains';
+import { getAddChainParams, getChainConfig, getPublicClient, type ChainKey } from './chains';
 
 export type EIP1193Provider = {
   request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
@@ -52,8 +51,9 @@ export function discoverWallets(timeoutMs = 400): Promise<Wallet[]> {
 }
 
 /** Switch (adding the chain first if the wallet doesn't know it, code 4902). */
-export async function switchToBnbTestnet(provider: EIP1193Provider): Promise<void> {
-  const hex = `0x${BNB_TESTNET_ID.toString(16)}`;
+export async function switchToChain(provider: EIP1193Provider, key: ChainKey): Promise<void> {
+  const cfg = getChainConfig(key);
+  const hex = `0x${cfg.id.toString(16)}`;
   try {
     await provider.request({
       method: 'wallet_switchEthereumChain',
@@ -64,7 +64,7 @@ export async function switchToBnbTestnet(provider: EIP1193Provider): Promise<voi
     if (e?.code === 4902) {
       await provider.request({
         method: 'wallet_addEthereumChain',
-        params: [getAddChainParams()],
+        params: [getAddChainParams(key)],
       });
     } else {
       throw err;
@@ -72,26 +72,33 @@ export async function switchToBnbTestnet(provider: EIP1193Provider): Promise<voi
   }
 }
 
+/** Back-compat: pin to BNB Testnet. */
+export async function switchToBnbTestnet(provider: EIP1193Provider): Promise<void> {
+  return switchToChain(provider, 'testnet');
+}
+
 /**
- * Connect to the selected wallet and pin it to BNB Testnet.
+ * Connect to the selected wallet and pin it to the selected chain
+ * (testnet by default until the mainnet launch review).
  * Returns a viem WalletClient — same primitives the SDK/backend verify with.
  */
-export async function connectWallet(wallet: Wallet): Promise<{
+export async function connectWallet(wallet: Wallet, chainKey: ChainKey = 'testnet'): Promise<{
   wallet: Wallet;
   client: WalletClient;
   address: `0x${string}`;
   chainId: number;
 }> {
+  const cfg = getChainConfig(chainKey);
   const client = createWalletClient({
-    chain: bscTestnet,
+    chain: cfg.viem,
     transport: custom(wallet.provider as unknown as Parameters<typeof custom>[0]),
   });
   await client.requestAddresses();
   const [address] = await client.getAddresses();
   if (!address) throw new Error('Wallet returned no accounts');
   let chainId = await client.getChainId();
-  if (chainId !== BNB_TESTNET_ID) {
-    await switchToBnbTestnet(wallet.provider);
+  if (chainId !== cfg.id) {
+    await switchToChain(wallet.provider, chainKey);
     chainId = await client.getChainId();
   }
   return { wallet, client, address, chainId };
@@ -102,12 +109,10 @@ export function truncateAddress(addr: string): string {
   return `${addr.slice(0, 6)}…${addr.slice(-4)}`;
 }
 
-const publicClient = getPublicClient();
-
-/** Native tBNB balance, trimmed to 4 decimals for display. Null on failure. */
-export async function fetchBnbBalance(address: `0x${string}`): Promise<string | null> {
+/** Native gas balance, trimmed to 4 decimals for display. Null on failure. */
+export async function fetchBnbBalance(address: `0x${string}`, chainKey: ChainKey = 'testnet'): Promise<string | null> {
   try {
-    const wei = await publicClient.getBalance({ address });
+    const wei = await getPublicClient(chainKey).getBalance({ address });
     const full = formatEther(wei);
     const [whole, frac = ''] = full.split('.');
     return frac ? `${whole}.${frac.slice(0, 4).replace(/0+$/, '') || '0'}` : whole;

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Bricolage_Grotesque, JetBrains_Mono, Sora } from 'next/font/google';
+import { NetworkProvider } from '@/lib/network';
 import './globals.css';
 
 const brico = Bricolage_Grotesque({
@@ -31,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className={`${brico.variable} ${display.variable} ${jbmono.variable} font-display text-navy antialiased`}>
-        {children}
+        <NetworkProvider>{children}</NetworkProvider>
       </body>
     </html>
   );

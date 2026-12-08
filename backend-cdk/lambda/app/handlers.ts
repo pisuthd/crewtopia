@@ -1335,7 +1335,7 @@ const SKILL_NAME_RE = /^[A-Za-z0-9-]{1,64}$/;
  * buyer and be a static crew (customs share Dev's agent — no misattribution).
  * Idempotent per tx. The chain stays source of truth; this is the readable
  * index the landing page shows (public RPCs can't scan registry events). */
-const FEEDBACK_TEAMS = new Set(['dev-crew', 'voice-crew']);
+const FEEDBACK_TEAMS = new Set(['dev-crew', 'voice-crew', 'image-crew', 'video-crew']);
 export async function handleFeedbackSubmit(address: string, body: any) {
   const owner = address.toLowerCase();
   const taskId = String(body?.taskId ?? '');

@@ -1,16 +1,16 @@
 'use client';
 
 import { keccak256, stringToHex, type WalletClient } from 'viem';
+import { CHAINS, chainKeyFromId, type ChainKey } from './chains';
 
-/** Onchain agent per rentable static crew. Custom teams share Dev's agent —
- * their ratings would misattribute, so the UI only offers feedback for these. */
-export const TEAM_AGENT_ID: Record<string, number> = {
-  'dev-crew': 2919,
-  'voice-crew': 2920,
-  // Agent-name aliases (old tasks + crewTeamId fallback use these).
-  'crewtopia-dev-crew': 2919,
-  'crewtopia-voice-crew': 2920,
-};
+/** Onchain agent per rentable static crew, per chain. Testnet ids are live;
+ * mainnet fills in at Phase 1 — until then mainnet has no onchain feedback. */
+export function teamAgentId(teamId: string, chainKey: ChainKey = 'testnet'): number | null {
+  return CHAINS[chainKey]?.agentIds[teamId] ?? null;
+}
+
+/** Back-compat: testnet ids (all current callers are testnet until Phase 1). */
+export const TEAM_AGENT_ID: Record<string, number> = { ...CHAINS.testnet.agentIds };
 
 export const REPUTATION_REGISTRY = '0x8004B663056A597Dffe9eCcC1965A193B7388713' as const;
 
@@ -67,8 +67,10 @@ export async function leaveFeedback(
   stars: number,
   jobId: string,
 ): Promise<`0x${string}`> {
-  const agentId = TEAM_AGENT_ID[teamId];
-  if (!agentId) throw new Error('Only Dev and Voice crews take onchain feedback.');
+  const chainId = await client.getChainId();
+  const chainKey = chainKeyFromId(chainId);
+  const agentId = teamAgentId(teamId, chainKey);
+  if (!agentId) throw new Error(`This crew takes no onchain feedback on ${chainKey === 'mainnet' ? 'BNB Mainnet' : 'BNB Testnet'} yet.`);
   const receipt = JSON.stringify({ agentId, jobId, client: account, value: Number(starsToValue(stars)), tag1: 'completed', tag2: 'app-hire', at: new Date().toISOString() });
   return client.writeContract({
     address: REPUTATION_REGISTRY,
@@ -80,7 +82,7 @@ export async function leaveFeedback(
       0,
       'completed',
       'app-hire',
-      `https://h9907ecjy9.execute-api.ap-southeast-1.amazonaws.com/prod/.well-known/teams/${teamId}/agent-card.json`,
+      `https://qiaexi0p5k.execute-api.ap-southeast-1.amazonaws.com/prod/.well-known/teams/${teamId}/agent-card.json`,
       '',
       keccak256(stringToHex(receipt)),
     ],
@@ -115,9 +117,9 @@ export function loadPendingFeedback(): PendingFeedback | null {
   }
 }
 
-export function savePendingFeedback(taskId: string, teamId: string): void {
+export function savePendingFeedback(taskId: string, teamId: string, chainKey: ChainKey = 'testnet'): void {
   try {
-    if (!TEAM_AGENT_ID[teamId]) return; // customs don't take onchain feedback
+    if (!teamAgentId(teamId, chainKey)) return; // customs + undeployed crews take no onchain feedback
     localStorage.setItem(PENDING_KEY, JSON.stringify({ taskId, teamId, at: new Date().toISOString() }));
   } catch { /* private mode — rating prompt just won't persist */ }
 }
@@ -153,8 +155,9 @@ export async function submitFeedbackTally(
   if (!res.ok) throw new Error('tally save failed');
 }
 
-/** Public tally for landing display. */
-export async function getFeedbackTally(teamId: string): Promise<FeedbackTally | null> {
+/** Public tally for landing display (per chain; mainnet tallies land with Phase 1 agents). */
+export async function getFeedbackTally(teamId: string, chainKey: ChainKey = 'testnet'): Promise<FeedbackTally | null> {
+  if (!teamAgentId(teamId, chainKey)) return null;
   try {
     const res = await fetch(`${API}/rent/io/teams/feedback?teamId=${encodeURIComponent(teamId)}`, { cache: 'no-store' });
     if (!res.ok) return null;

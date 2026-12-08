@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { getChainConfig } from '@/lib/chains';
+import { useNetwork } from '@/lib/network';
 
 const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') ?? '';
 
@@ -9,6 +11,8 @@ interface Hire {
   team: string;
   teamId: string;
   buyer: string;
+  /** SPACE ID handle when the buyer wallet has one (mainnet). */
+  handle?: string | null;
   minutes: number;
   totalU: string;
   status: string;
@@ -38,6 +42,9 @@ const STATUS_STYLE: Record<string, string> = {
 export default function Explorer() {
   const [hires, setHires] = useState<Hire[] | null>(null);
   const [total, setTotal] = useState<number | null>(null);
+  const { chainKey } = useNetwork();
+  const cfg = getChainConfig(chainKey);
+  const commerce = cfg.contracts.commerce;
 
   useEffect(() => {
     let alive = true;
@@ -108,7 +115,19 @@ export default function Explorer() {
                 <tr key={`${h.jobId}-${h.taskId}`} className="border-b border-gray-100 last:border-0">
                   <td className="px-4 py-3 font-bold text-navy">{h.team}</td>
                   <td className="px-4 py-3 font-mono text-xs text-ink" title={h.buyer}>
-                    {short(h.buyer)}
+                    {h.handle ? (
+                      <a
+                        href={`https://agentid.prd.space.id/metadata/${h.handle}.json`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-navy hover:underline"
+                        title={`Agent ID ${h.handle} · wallet ${h.buyer}`}
+                      >
+                        {h.handle}
+                      </a>
+                    ) : (
+                      short(h.buyer)
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <span className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${h.source === 'a2a' ? 'bg-violet-100 text-violet-800' : 'bg-sky-100 text-sky-800'}`} title={h.source === 'a2a' ? 'Hired by an autonomous agent over A2A' : 'Hired via the app UI'}>
@@ -125,15 +144,21 @@ export default function Explorer() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <a
-                      href={`https://testnet.bscscan.com/address/0xa206c0517b6371C6638CD9e4a42Cc9f02A33B0DE`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-mono text-xs font-semibold text-cta underline hover:no-underline"
-                      title={`Escrow job ${h.jobId}`}
-                    >
-                      #{h.jobId} ↗
-                    </a>
+                    {commerce ? (
+                      <a
+                        href={`${cfg.explorer}/address/${commerce}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-mono text-xs font-semibold text-cta underline hover:no-underline"
+                        title={`Escrow job ${h.jobId} on ${cfg.label}`}
+                      >
+                        #{h.jobId} ↗
+                      </a>
+                    ) : (
+                      <span className="font-mono text-xs text-ink/50" title={`Job ${h.jobId} — contract pending on ${cfg.label}`}>
+                        #{h.jobId}
+                      </span>
+                    )}
                   </td>
                 </tr>
               ))}

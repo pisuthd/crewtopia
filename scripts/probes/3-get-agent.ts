@@ -24,12 +24,12 @@ function resolveAgentId(): number {
   if (!existsSync(idsPath)) {
     throw new Error("No AGENT_ID env and no .agent-ids.json — run script 2 first");
   }
-  const ids = JSON.parse(readFileSync(idsPath, "utf8")) as Record<
-    string,
-    { agentId: number }
-  >;
+  const raw = JSON.parse(readFileSync(idsPath, "utf8")) as Record<string, any>;
+  // Per-network sections; fall back to the legacy flat shape.
+  const network = (process.env.NETWORK ?? "bsc-testnet") as string;
+  const ids = (raw[network] ?? raw) as Record<string, { agentId: number }>;
   const name = process.env.AGENT_NAME ?? Object.keys(ids)[0];
-  if (!name || !ids[name]) throw new Error(`No entry for ${name ?? "(none)"} in .agent-ids.json`);
+  if (!name || !ids[name]) throw new Error(`No entry for ${name ?? "(none)"} on ${network} in .agent-ids.json`);
   return Number(ids[name].agentId);
 }
 

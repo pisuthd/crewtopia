@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Loader2 } from 'lucide-react';
 import { decodeErrorResult, encodeFunctionData } from 'viem';
 import { useWallet } from './WalletContext';
+import { useNetwork } from '@/lib/network';
 import { useSession } from './SessionContext';
 import {
   a2aSend,
@@ -57,6 +58,7 @@ interface FundCardProps {
  */
 export default function FundCard({ pending, onFunded, onCleared }: FundCardProps) {
   const { address, client } = useWallet();
+  const { chainKey } = useNetwork();
   const { token } = useSession();
   const [phase, setPhase] = useState<Phase>(pending.jobId ? 'done-accepted' : 'quote');
   const [jobId, setJobId] = useState<string | null>(pending.jobId);
@@ -80,8 +82,8 @@ export default function FundCard({ pending, onFunded, onCleared }: FundCardProps
   }, [alreadyFunded]);
 
   useEffect(() => {
-    if (address) getUBalance(address).then(setBalance).catch(() => {});
-  }, [address]);
+    if (address) getUBalance(address, chainKey).then(setBalance).catch(() => {});
+  }, [address, chainKey]);
 
   useEffect(() => () => {
     if (pollRef.current) clearInterval(pollRef.current);
@@ -236,7 +238,7 @@ export default function FundCard({ pending, onFunded, onCleared }: FundCardProps
       // 6. Dry-run fund via eth_call first — surfaces the exact revert reason
       // without spending gas.
       try {
-        const sim = await simulateFund(address, BigInt(jid!), amount);
+        const sim = await simulateFund(address, BigInt(jid!), amount, chainKey);
         if (!sim.ok) {
           throw new Error(
             `escrow simulation reverted: ${sim.revert ?? 'unknown'} — funding would fail on-chain, nothing was sent. ` +
@@ -252,7 +254,7 @@ export default function FundCard({ pending, onFunded, onCleared }: FundCardProps
       setPhase('funding');
       const hash = await fundJob(client, address, BigInt(jid!), amount);
       setTx(hash);
-      getUBalance(address).then(setBalance).catch(() => {});
+      getUBalance(address, chainKey).then(setBalance).catch(() => {});
       // 7. Renewals credit onto the live clock (already WORKING); fresh hires
       // wait for the WORKING flip (lazy on-chain verification flips it, auto-boot fires).
       if (pending.renewal) {
@@ -319,7 +321,7 @@ export default function FundCard({ pending, onFunded, onCleared }: FundCardProps
       </p>
       {tx && (
         <p className="mt-1 text-xs">
-          <a href={explorerTx(tx)} target="_blank" rel="noreferrer" className="font-semibold text-wfcta underline hover:no-underline">
+          <a href={explorerTx(tx, chainKey)} target="_blank" rel="noreferrer" className="font-semibold text-wfcta underline hover:no-underline">
             {tx.slice(0, 10)}…{tx.slice(-8)}
           </a>
         </p>

@@ -6,10 +6,11 @@ import {
   connectWallet as libConnectWallet,
   discoverWallets,
   fetchBnbBalance,
-  switchToBnbTestnet,
+  switchToChain,
   type Wallet,
 } from '@/lib/wallet';
-import { BNB_TESTNET_ID } from '@/lib/chains';
+import { getChainConfig, type ChainKey } from '@/lib/chains';
+import { useNetwork } from '@/lib/network';
 
 type WalletState = {
   wallet: Wallet | null;
@@ -28,7 +29,7 @@ type WalletContextValue = WalletState & {
   discover: () => Promise<Wallet[]>;
   connect: (wallet: Wallet) => Promise<void>;
   disconnect: () => void;
-  switchNetwork: () => Promise<void>;
+  switchNetwork: (key?: ChainKey) => Promise<void>;
 };
 
 const WalletContext = createContext<WalletContextValue | null>(null);
@@ -45,6 +46,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     error: null,
   });
   const [wallets, setWallets] = useState<Wallet[]>([]);
+  const { chainKey } = useNetwork();
+  const expectedId = getChainConfig(chainKey).id;
 
   const discover = useCallback(async () => {
     const found = await discoverWallets();
@@ -55,7 +58,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const connect = useCallback(async (wallet: Wallet) => {
     setState((s) => ({ ...s, isConnecting: true, error: null }));
     try {
-      const res = await libConnectWallet(wallet);
+      const res = await libConnectWallet(wallet, chainKey);
       setState({
         wallet: res.wallet,
         address: res.address,
@@ -73,7 +76,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       setState((s) => ({ ...s, isConnecting: false, error: msg }));
       throw e;
     }
-  }, []);
+  }, [chainKey]);
 
   const disconnect = useCallback(() => {
     setState({
@@ -90,36 +93,36 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   }, []);
 
-  const switchNetwork = useCallback(async () => {
+  const switchNetwork = useCallback(async (key?: Parameters<typeof switchToChain>[1]) => {
     if (!state.wallet) throw new Error('No wallet connected');
-    await switchToBnbTestnet(state.wallet.provider);
+    await switchToChain(state.wallet.provider, key ?? chainKey);
     try {
       if (state.client) {
         const id = await state.client.getChainId();
         setState((s) => ({ ...s, chainId: id }));
       }
     } catch {}
-  }, [state.wallet, state.client]);
+  }, [state.wallet, state.client, chainKey]);
 
   // discover on mount
   useEffect(() => {
     discover();
   }, [discover]);
 
-  // Gas balance for the connected wallet on BNB Testnet.
+  // Gas balance for the connected wallet on the selected chain.
   useEffect(() => {
-    if (!state.address || state.chainId !== BNB_TESTNET_ID) {
+    if (!state.address || state.chainId !== expectedId) {
       setState((s) => (s.balance === null ? s : { ...s, balance: null }));
       return;
     }
     let alive = true;
-    void fetchBnbBalance(state.address).then((balance) => {
+    void fetchBnbBalance(state.address, chainKey).then((balance) => {
       if (alive) setState((s) => ({ ...s, balance }));
     });
     return () => {
       alive = false;
     };
-  }, [state.address, state.chainId]);
+  }, [state.address, state.chainId, chainKey, expectedId]);
 
   // auto-reconnect if last rdns exists and wallet announced
   useEffect(() => {
@@ -170,7 +173,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     () => ({
       ...state,
       isConnected: !!state.address,
-      isCorrectChain: state.chainId === BNB_TESTNET_ID,
+      isCorrectChain: state.chainId === expectedId,
       wallets,
       discover,
       connect,

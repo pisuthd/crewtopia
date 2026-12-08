@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Hexbot, { type HexbotColor, type HexbotRole } from '../Hexbot';
 import { getFeedbackTally } from '@/lib/feedback';
+import { CHAINS, type ChainKey } from '@/lib/chains';
+import { useNetwork } from '@/lib/network';
 
 interface TeamCard {
   bot: { color: HexbotColor; role: HexbotRole };
@@ -12,9 +14,16 @@ interface TeamCard {
   rate: string;
   slug: string;
   shot: string;
-  agentId: number | null;
-  explorerUrl: string | null;
   live: boolean;
+}
+
+/** 8004scan agent page per chain (ids come from the chain config). */
+function explorerUrl(chainKey: ChainKey, slug: string): string | null {
+  const id = CHAINS[chainKey]?.agentIds[slug];
+  if (!id) return null;
+  const host = chainKey === 'mainnet' ? 'https://8004scan.io' : 'https://testnet.8004scan.io';
+  const net = chainKey === 'mainnet' ? 'bsc' : 'bsc-testnet';
+  return `${host}/agents/${net}/${id}`;
 }
 
 // Video + Voice + Dev + Image; shots reuse existing screenshots until
@@ -27,8 +36,6 @@ const cards: TeamCard[] = [
     rate: '6 U/hr',
     slug: 'video-crew',
     shot: '/screenshots/screenshot-4.png',
-    agentId: 3208,
-    explorerUrl: 'https://testnet.8004scan.io/agents/bsc-testnet/3208',
     live: true,
   },
   {
@@ -38,8 +45,6 @@ const cards: TeamCard[] = [
     rate: '3 U/hr',
     slug: 'voice-crew',
     shot: '/screenshots/screenshot-7.png',
-    agentId: 2920,
-    explorerUrl: 'https://testnet.8004scan.io/agents/bsc-testnet/2920',
     live: true,
   },
   {
@@ -48,9 +53,7 @@ const cards: TeamCard[] = [
     tagline: 'Turn a brief into running software. Landing pages, web apps, and prototypes, built live.',
     rate: '1 U/hr',
     slug: 'dev-crew',
-    shot: '/screenshots/screenshot-7.png',
-    agentId: 2919,
-    explorerUrl: 'https://testnet.8004scan.io/agents/bsc-testnet/2919',
+    shot: '/screenshots/screenshot-2.png',
     live: true,
   },
   {
@@ -60,8 +63,6 @@ const cards: TeamCard[] = [
     rate: '2 U/hr',
     slug: 'image-crew',
     shot: '/screenshots/screenshot-9.png',
-    agentId: 3206,
-    explorerUrl: 'https://testnet.8004scan.io/agents/bsc-testnet/3206',
     live: true,
   },
 ];
@@ -72,7 +73,9 @@ export default function Teams() {
   const [active, setActive] = useState(0);
   const paused = useRef(false);
   const card = cards[active];
+  const { chainKey } = useNetwork();
   const [tally, setTally] = useState<{ count: number; avg: number } | null>(null);
+  const url = explorerUrl(chainKey, card.slug);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -86,13 +89,13 @@ export default function Teams() {
     setTally(null);
     if (!card.live) return;
     let alive = true;
-    getFeedbackTally(card.slug).then((t) => {
+    getFeedbackTally(card.slug, chainKey).then((t) => {
       if (alive && t && t.count > 0) setTally({ count: t.count, avg: t.avg });
     }).catch(() => {});
     return () => {
       alive = false;
     };
-  }, [card.slug, card.live]);
+  }, [card.slug, card.live, chainKey]);
 
   const select = (i: number) => setActive(i);
 
@@ -170,9 +173,9 @@ export default function Teams() {
                   )}
                 </div>
                 <div className="flex shrink-0 flex-col gap-2 sm:w-44 sm:self-stretch sm:justify-end">
-                  {card.explorerUrl ? (
+                  {url ? (
                     <a
-                      href={card.explorerUrl}
+                      href={url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-auto inline-flex items-center justify-center gap-1 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-navy transition hover:border-navy/40"

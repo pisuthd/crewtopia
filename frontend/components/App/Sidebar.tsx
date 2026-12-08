@@ -19,6 +19,8 @@ import ConnectorsModal from './ConnectorsModal';
 import SettingsModal from './Settings';
 import { truncateAddress } from '@/lib/wallet';
 import { savePendingFeedback } from '@/lib/feedback';
+import { getChainConfig } from '@/lib/chains';
+import { useNetwork } from '@/lib/network';
 import { AnimatePresence, motion } from 'framer-motion';
 
 interface SidebarProps {
@@ -129,6 +131,7 @@ export default function Sidebar({
   const [endTarget, setEndTarget] = useState<LiveCrew | null>(null);
   const tokensDismissed = useRef(false);
   const { ready, signedIn, token } = useSession();
+  const { chainKey } = useNetwork();
 
   const refreshSandbox = useCallback(async () => {
     if (!token) {
@@ -165,7 +168,7 @@ export default function Sidebar({
         return e instanceof Error ? e.message : 'Could not end the rental.';
       }
     }
-    savePendingFeedback(crew.taskId, crew.teamId);
+    savePendingFeedback(crew.taskId, crew.teamId, chainKey);
     onChanged();
     onChanged();
     if (selectedId?.startsWith(`m:${crew.taskId}:`)) onSelect('');
@@ -431,6 +434,8 @@ function ProfileName() {
 
 function WalletFooter({ onOpen, onRequestTokens }: { onOpen: () => void; onRequestTokens: () => void }) {
   const { address, isConnected, isCorrectChain, disconnect, switchNetwork, balance } = useWallet();
+  const { chainKey } = useNetwork();
+  const cfg = getChainConfig(chainKey);
   const { signedIn, signingIn, signIn, signOut, profile } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [connectorsOpen, setConnectorsOpen] = useState(false);
@@ -474,7 +479,7 @@ function WalletFooter({ onOpen, onRequestTokens }: { onOpen: () => void; onReque
         className="flex w-full items-center justify-center gap-2 rounded-full bg-bamber py-2.5 text-sm font-bold text-wfnavy hover:opacity-90"
       >
         <Wallet className="h-4 w-4" strokeWidth={2.2} />
-        Switch to BNB Testnet
+        Switch to {cfg.label}
       </button>
     );
   }
@@ -501,7 +506,7 @@ function WalletFooter({ onOpen, onRequestTokens }: { onOpen: () => void; onReque
                 {truncateAddress(address)}
               </span>
               <span className="block text-xs text-wfink">
-                {balance !== null ? `${balance} tBNB` : '…'} · BNB Testnet
+                {balance !== null ? `${balance} ${cfg.nativeSymbol}` : '…'} · {cfg.label}
               </span>
             </div>
             <div className="mx-4 my-1 border-t border-wfnavy/10" aria-hidden="true" />

@@ -1,12 +1,22 @@
 'use client';
 
 import { decodeErrorResult, encodeFunctionData, formatUnits, getAddress, parseEventLogs, type WalletClient } from 'viem';
-import { bscTestnet } from 'viem/chains';
-import { getPublicClient } from './chains';
+import { chainKeyFromId, getChainConfig, getExplorerTxUrl, getPublicClient, type ChainKey } from './chains';
 
-/** ERC-8183 Commerce (escrow) + U token on BNB Testnet — mirrors @bnbagent/sdk config. */
-export const COMMERCE_ADDRESS = getAddress('0xa206c0517b6371c6638cd9e4a42cc9f02a33b0de');
-export const U_TOKEN_ADDRESS = getAddress('0xc70B8741B8B07A6d61E54fd4B20f22Fa648E5565');
+/** Commerce (escrow) + U token addresses per chain — mirrors @bnbagent/sdk config.
+ * Mainnet fills in at Phase 1; reads throw a clear error until then. */
+export function contractsFor(chainKey: ChainKey): { commerce: `0x${string}`; uToken: `0x${string}` } {
+  const cfg = getChainConfig(chainKey);
+  if (!cfg.contracts.commerce || !cfg.contracts.uToken) {
+    throw new Error(`${cfg.label} contracts are not deployed yet — stay on BNB Testnet for now`);
+  }
+  return { commerce: getAddress(cfg.contracts.commerce), uToken: getAddress(cfg.contracts.uToken) };
+}
+
+function contractsForChainId(chainId: number): { key: ChainKey; commerce: `0x${string}`; uToken: `0x${string}` } {
+  const key = chainKeyFromId(chainId);
+  return { key, ...contractsFor(key) };
+}
 
 const ERC20_ABI = [
   { type: 'function', name: 'balanceOf', stateMutability: 'view', inputs: [{ type: 'address' }], outputs: [{ type: 'uint256' }] },
@@ -51,10 +61,10 @@ export interface JobParams {
 
 const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') ?? '';
 
-const publicClient = () => getPublicClient();
+const publicClient = (key: ChainKey = 'testnet') => getPublicClient(key);
 
-async function gasPriceBuffered() {
-  const price = await publicClient().getGasPrice();
+async function gasPriceBuffered(key: ChainKey) {
+  const price = await publicClient(key).getGasPrice();
   return (price * BigInt(120)) / BigInt(100);
 }
 
@@ -63,9 +73,10 @@ export function bindMessage(buyerAddress: string, nonce: string): string {
   return `Crewtopia hire binding v1\nbuyer: ${buyerAddress}\nnonce: ${nonce}`;
 }
 
-export async function getUBalance(address: `0x${string}`): Promise<string> {
-  const bal = (await publicClient().readContract({
-    address: U_TOKEN_ADDRESS,
+export async function getUBalance(address: `0x${string}`, chainKey: ChainKey = 'testnet'): Promise<string> {
+  const { uToken } = contractsFor(chainKey);
+  const bal = (await publicClient(chainKey).readContract({
+    address: uToken,
     abi: ERC20_ABI,
     functionName: 'balanceOf',
     args: [address],
@@ -75,15 +86,16 @@ export async function getUBalance(address: `0x${string}`): Promise<string> {
 
 export async function approveU(client: WalletClient, account: `0x${string}`, amountWei: bigint): Promise<`0x${string}`> {
   const chainId = await client.getChainId();
-  if (chainId !== bscTestnet.id) throw new Error(`wallet is on chain ${chainId} — switch to BNB Testnet and retry`);
+  const { key, uToken, commerce } = contractsForChainId(chainId);
+  const cfg = getChainConfig(key);
   return client.writeContract({
-    address: U_TOKEN_ADDRESS,
+    address: uToken,
     abi: ERC20_ABI,
     functionName: 'approve',
-    args: [COMMERCE_ADDRESS, amountWei],
-    chain: bscTestnet,
+    args: [commerce, amountWei],
+    chain: cfg.viem,
     account,
-    gasPrice: await gasPriceBuffered(),
+    gasPrice: await gasPriceBuffered(key),
   });
 }
 
@@ -94,15 +106,15 @@ export async function fundJob(
   amountWei: bigint,
 ): Promise<`0x${string}`> {
   const chainId = await client.getChainId();
-  if (chainId !== bscTestnet.id) throw new Error(`wallet is on chain ${chainId} — switch to BNB Testnet and retry`);
+  const { key, commerce } = contractsForChainId(chainId);
   return client.writeContract({
-    address: COMMERCE_ADDRESS,
+    address: commerce,
     abi: COMMERCE_ABI,
     functionName: 'fund',
     args: [jobId, amountWei, '0x'],
-    chain: bscTestnet,
+    chain: getChainConfig(key).viem,
     account,
-    gasPrice: await gasPriceBuffered(),
+    gasPrice: await gasPriceBuffered(key),
   });
 }
 
@@ -113,17 +125,18 @@ export async function createEscrowJob(
   p: JobParams,
 ): Promise<string> {
   const chainId = await client.getChainId();
-  if (chainId !== bscTestnet.id) throw new Error(`wallet is on chain ${chainId} — switch to BNB Testnet and retry`);
+  const { key } = contractsForChainId(chainId);
+  const cfg = getChainConfig(key);
   const hash = await client.writeContract({
     address: p.commerce,
     abi: COMMERCE_ABI,
     functionName: 'createJob',
     args: [p.provider, p.evaluator as `0x${string}`, BigInt(p.expiredAt), p.description, p.hook as `0x${string}`],
-    chain: bscTestnet,
+    chain: cfg.viem,
     account,
-    gasPrice: await gasPriceBuffered(),
+    gasPrice: await gasPriceBuffered(key),
   });
-  const receipt = await publicClient().waitForTransactionReceipt({ hash });
+  const receipt = await publicClient(key).waitForTransactionReceipt({ hash });
   const logs = parseEventLogs({ abi: COMMERCE_ABI, logs: receipt.logs, eventName: 'JobCreated' });
   const jobId = (logs[0] as any)?.args?.jobId;
   if (jobId == null) throw new Error(`createJob confirmed (${hash}) but no JobCreated log — check the explorer and retry`);
@@ -138,18 +151,19 @@ export async function registerAndBudget(
   jobId: bigint,
 ): Promise<void> {
   const chainId = await client.getChainId();
-  if (chainId !== bscTestnet.id) throw new Error(`wallet is on chain ${chainId} — switch to BNB Testnet and retry`);
-  const gasPrice = await gasPriceBuffered();
+  const { key } = contractsForChainId(chainId);
+  const cfg = getChainConfig(key);
+  const gasPrice = await gasPriceBuffered(key);
   const h1 = await client.writeContract({
     address: p.router, abi: ROUTER_ABI, functionName: 'registerJob',
-    args: [jobId, p.policy as `0x${string}`], chain: bscTestnet, account, gasPrice,
+    args: [jobId, p.policy as `0x${string}`], chain: cfg.viem, account, gasPrice,
   });
-  await publicClient().waitForTransactionReceipt({ hash: h1 });
+  await publicClient(key).waitForTransactionReceipt({ hash: h1 });
   const h2 = await client.writeContract({
     address: p.commerce, abi: COMMERCE_ABI, functionName: 'setBudget',
-    args: [jobId, BigInt(p.totalWei), '0x'], chain: bscTestnet, account, gasPrice,
+    args: [jobId, BigInt(p.totalWei), '0x'], chain: cfg.viem, account, gasPrice,
   });
-  await publicClient().waitForTransactionReceipt({ hash: h2 });
+  await publicClient(key).waitForTransactionReceipt({ hash: h2 });
 }
 
 /** eth_call dry-run of fund(): returns the decoded custom error (if any)
@@ -158,10 +172,12 @@ export async function simulateFund(
   account: `0x${string}`,
   jobId: bigint,
   amountWei: bigint,
+  chainKey: ChainKey = 'testnet',
 ): Promise<{ ok: boolean; revert?: string; raw?: string }> {
+  const { commerce } = contractsFor(chainKey);
   const data = encodeFunctionData({ abi: COMMERCE_ABI, functionName: 'fund', args: [jobId, amountWei, '0x'] });
   try {
-    await publicClient().call({ account, to: COMMERCE_ADDRESS, data });
+    await publicClient(chainKey).call({ account, to: commerce, data });
     return { ok: true };
   } catch (e: any) {
     // viem nests the returndata variously — dig for the first 0x bytes.
@@ -180,12 +196,13 @@ export async function simulateFund(
 }
 
 /** U allowance the escrow can pull from this wallet (debug). */
-export async function getUAllowance(owner: `0x${string}`): Promise<string> {
-  const raw = (await publicClient().readContract({
-    address: U_TOKEN_ADDRESS,
+export async function getUAllowance(owner: `0x${string}`, chainKey: ChainKey = 'testnet'): Promise<string> {
+  const { uToken, commerce } = contractsFor(chainKey);
+  const raw = (await publicClient(chainKey).readContract({
+    address: uToken,
     abi: ERC20_ABI,
     functionName: 'allowance',
-    args: [owner, COMMERCE_ADDRESS],
+    args: [owner, commerce],
   })) as bigint;
   return formatUnits(raw, 18);
 }
@@ -230,4 +247,4 @@ export function parseStatus(text: string): string | null {
   return /status=(\w+)/.exec(text)?.[1] ?? null;
 }
 
-export const explorerTx = (hash: string): string => `https://testnet.bscscan.com/tx/${hash}`;
+export const explorerTx = (hash: string, key: ChainKey = 'testnet'): string => getExplorerTxUrl(hash, key);

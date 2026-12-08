@@ -55,12 +55,27 @@ async function main(): Promise<void> {
   console.log(`  card:     ${cardUrl}`);
 
   const idsPath = join(ROOT, ".agent-ids.json");
-  const ids = existsSync(idsPath)
-    ? (JSON.parse(readFileSync(idsPath, "utf8")) as Record<string, unknown>)
+  const raw = existsSync(idsPath)
+    ? (JSON.parse(readFileSync(idsPath, "utf8")) as Record<string, any>)
     : {};
-  ids[name] = { agentId: Number(result.agentId), tx: result.transactionHash, network };
+  // Per-network sections (flat legacy entries migrate under their network).
+  const ids: Record<string, Record<string, unknown>> =
+    raw && typeof raw["bsc-testnet"] === "object" && typeof raw["bsc-mainnet"] === "object"
+      ? (raw as Record<string, Record<string, unknown>>)
+      : {
+          "bsc-testnet": Object.fromEntries(Object.entries(raw).filter(([, v]: [string, any]) => v?.network !== "bsc-mainnet")),
+          "bsc-mainnet": Object.fromEntries(Object.entries(raw).filter(([, v]: [string, any]) => v?.network === "bsc-mainnet")),
+        };
+  for (const net of ["bsc-testnet", "bsc-mainnet"]) {
+    for (const [name, entry] of Object.entries(ids[net] ?? {})) {
+      const e = entry as any;
+      if (e && typeof e === "object" && !e.network) e.network = net;
+    }
+  }
+  ids[network] = ids[network] ?? {};
+  ids[network][name] = { agentId: Number(result.agentId), tx: result.transactionHash, network };
   writeFileSync(idsPath, JSON.stringify(ids, null, 2) + "\n");
-  console.log(`  saved:    .agent-ids.json → ${name}`);
+  console.log(`  saved:    .agent-ids.json → [${network}] ${name}`);
 }
 
 main().catch((error) => {
