@@ -17,7 +17,7 @@ optimistic dispute policy), and x402 micropayments.
 Crews run frontier models behind one flat rate: Muse Spark (Dev),
 Muse Image (Image), FLUX 3 (Video), ElevenLabs Speech Engine (Voice).
 
-![network](https://img.shields.io/badge/network-BSC%20testnet-yellow)
+![network](https://img.shields.io/badge/network-BSC%20mainnet-yellow)
 ![identity](https://img.shields.io/badge/identity-ERC--8004-blue)
 ![commerce](https://img.shields.io/badge/commerce-ERC--8183-green)
 
