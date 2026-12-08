@@ -19,29 +19,30 @@ Testnet (97) stays the default until Phase 5 signs off. Nothing here breaks test
   - [ ] Agent ID registry `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F` (exists)
 - [x] Re-registered 4 agents on mainnet: dev 422691 / voice 422692 / image 422693 / video 422694 (owner 0x6De1…, self-paid gas; .agent-ids.json now per-network)
 - [ ] Backend `.env` → Secrets Manager for mainnet escrow key (see `bin/backend-cdk.ts` TODO) — SKIPPED for now (deferred past launch)
-- [ ] Backend env: `AGENT_CHAIN_ID=56`, `AGENT_REGISTRY=0x8004A169…` (ERC-8004; SPACE ID 0x60B9… is the separate handle namespace)
-- [ ] `pricelist.ts` `network` field + anchor flows chain-aware
-- [ ] Gateway decision: same API serves both chains (recommended; chain id travels per request)
+- [x] Backend env: `CHAIN_NETWORK` (default bsc-testnet) plumbed to a2a + app fns — covers what `AGENT_CHAIN_ID` was for; `AGENT_REGISTRY`/`AGENT_CHAIN_ID` in `.env` are unread leftovers (tidy-up optional)
+- [x] `pricelist.ts` `network` field + anchor flows chain-aware (SDK network follows `CHAIN_NETWORK`)
+- [x] Gateway decision: same API serves both chains (already true — chain id travels per request)
 
-## Phase 2 — Remove testnet-only features on mainnet
-- [ ] Hide `TokensModal` faucet + drip logic when chain = 56
-- [ ] Scrub faucet copy (landing, modals, tooltips)
-- [ ] Faucet-claim scripts stay testnet-only (guard by `NETWORK`)
+## Phase 2 — Remove testnet-only features on mainnet — DONE 2026-12-08
+- [x] Hide `TokensModal` faucet + drip logic when chain = 56 (shows fund-with-real-U notice instead)
+- [x] Faucet copy lives only behind the faucet flag (testnet branches); landing already chain-neutral
+- [x] Faucet-claim scripts stay testnet-only (guard by `NETWORK` — throws on mainnet)
 
-## Phase 3 — Pricing + policy flip
-- [ ] Per-team chunk math (replaces global `CHUNK_WEI = 0.001`)
-- [ ] Mainnet menu: Dev 1 / Image 2 / Voice 3 / Video 6 U/hr
-- [ ] Keep 12-min minimum; re-verify quote/card rate strings
+## Phase 3 — Pricing + policy flip — DONE 2026-12-08 (except BFL cost)
+- [x] Per-team chunk math (replaces global `CHUNK_WEI = 0.001`)
+- [x] Mainnet menu: Dev 1 / Image 2 / Voice 3 / Video 6 U/hr (live on testnet too, verified: 30-min dev = 0.5 U onchain)
+- [x] Keep 12-min minimum (presets start at 12); quote/card rate strings already per-team dynamic
 - [ ] BFL cost review (video): set `VIDEO_USD_EACH` or keep tracked-not-priced
 
-## Phase 4 — Explorer → mainnet
-- [ ] bscscan.com + 8004scan mainnet links per active chain
-- [ ] Agent ID handle column lights up automatically (no code change)
-- [ ] "Live on BNB Mainnet" badge becomes true
+## Phase 4 — Explorer → mainnet — DONE 2026-12-08
+- [x] bscscan.com + 8004scan mainnet links per active chain (contract-gated where Phase 1 pending)
+- [x] Agent ID handle column lights up automatically (ships with explorer source tags)
+- [x] "Live on BNB Mainnet" badge already in place (becomes literally true at the Phase 5 flip)
 
 ## Phase 5 — Scripts + verification + flip
-- [ ] `NETWORK=bsc-mainnet`: register-team, smoke (`test:1`), full lifecycle (`4-a2a-lifecycle`)
-- [ ] Solo hire per team on mainnet (dev/voice/image/video) with small real funds
+- [x] First mainnet hire end-to-end 2026-12-08: dev 12-min via Agentic Wallet (job 57280, 0.2 U) — card discovery → EIP-712 binds (new backend support) → createJob/approve/register/setBudget/fund via baw → WORKING → thread DONE + delivery → end. Buyer: 0x9D17… (Agentic Wallet, no key export). Backend flipped back to testnet after.
+- [ ] `NETWORK=bsc-mainnet`: register-team, smoke (`test:1`), full lifecycle (`4-a2a-lifecycle`) — scripts still testnet-only; mainnet path proven manually via baw instead
+- [ ] Solo hire per team on mainnet (dev done; voice/image/video pending, need mainnet U top-up)
 - [ ] Full testnet regression after refactor
 - [ ] Flip default to mainnet in the switcher
 

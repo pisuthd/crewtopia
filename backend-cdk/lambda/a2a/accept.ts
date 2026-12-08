@@ -1,15 +1,48 @@
 import { randomUUID } from 'node:crypto';
-import { recoverMessageAddress } from 'viem';
-import { escrowAddrs } from './clients';
+import { recoverMessageAddress, recoverTypedDataAddress } from 'viem';
+import { chainNetwork, escrowAddrs } from './clients';
 import { findActiveRentalByBuyer, getTask, putTask } from './store';
 import { bindMessage } from './messages';
 import { agentText, rpc, rpcError } from './rpc';
 import type { StoredTask } from './types';
 
-/** Verify an EIP-191 binding triple; returns the bound address or throws. */
+/**
+ * EIP-712 binding for agent wallets that only sign typed data (no
+ * personal_sign). Same intent as the EIP-191 text binding; chainId binds
+ * the signature to the active chain (replay protection).
+ */
+export function bindTypedData(buyerAddress: string, nonce: string, chainId: number, verifyingContract: string) {
+  return {
+    domain: { name: 'Crewtopia Hire', version: '1', chainId, verifyingContract: verifyingContract as `0x${string}` },
+    types: { Bind: [{ name: 'buyer', type: 'address' }, { name: 'nonce', type: 'string' }] },
+    primaryType: 'Bind' as const,
+    message: { buyer: buyerAddress as `0x${string}`, nonce },
+  };
+}
+
+/** Verify a binding triple; returns the bound address or throws.
+ * EIP-191 personal_sign by default; EIP-712 typed data when the caller
+ * passes buyerSigType: 'eip712' (agent wallets without personal_sign).
+ * Chain + verifying contract resolve from the active network. */
 export async function verifyBinding(data: any): Promise<string> {
   if (!data.buyerAddress || !data.nonce || !data.buyerSig) {
     throw new Error('accept needs { buyerAddress, nonce, buyerSig } — sign the binding message first (see negotiate hint)');
+  }
+  if (data.buyerSigType === 'eip712') {
+    const net = chainNetwork();
+    const chainId = net === 'bsc-mainnet' ? 56 : 97;
+    let verifyingContract = '0x0000000000000000000000000000000000000000';
+    try {
+      verifyingContract = (await escrowAddrs()).commerce;
+    } catch {
+      // No escrow configured — fall back to chain-only binding.
+    }
+    const typed = bindTypedData(String(data.buyerAddress), String(data.nonce), chainId, verifyingContract);
+    const recovered = await recoverTypedDataAddress({ ...typed, signature: data.buyerSig as `0x${string}` });
+    if (recovered.toLowerCase() !== String(data.buyerAddress).toLowerCase()) {
+      throw new Error('buyerSig (eip712) does not match buyerAddress');
+    }
+    return recovered;
   }
   const recovered = await recoverMessageAddress({
     message: bindMessage(String(data.buyerAddress), String(data.nonce)),
