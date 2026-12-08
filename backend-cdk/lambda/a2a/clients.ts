@@ -9,6 +9,11 @@ export const TABLE = process.env.TASKS_TABLE ?? '';
 const VM_REGION = process.env.AWS_REGION ?? 'ap-southeast-1';
 export const vmClient = new LambdaMicrovmsClient({ region: VM_REGION });
 const lambdaClient = new LambdaClient({ region: VM_REGION });
+
+/** Chain the escrow SDK speaks (testnet until the mainnet launch review). */
+export function chainNetwork(): string {
+  return process.env.CHAIN_NETWORK ?? 'bsc-testnet';
+}
 const SANDBOX_FN = process.env.SANDBOX_FN ?? '';
 
 /** Fire-and-forget internal sandbox action (Event invoke — no 29s clock). */
@@ -61,7 +66,7 @@ export async function getEscrow(): Promise<{ client: ERC8183Client; provider: st
     // Stateless Lambda: in-memory-only wallet, no keystore disk writes.
     // (persist defaults to scrypt+write, which OOMs at 128MB.)
     const wallet = new EVMWalletProvider({ password, privateKey, persist: false });
-    escrowClient = await ERC8183Client.create({ walletProvider: wallet, network: 'bsc-testnet' });
+    escrowClient = await ERC8183Client.create({ walletProvider: wallet, network: chainNetwork() as 'bsc-testnet' | 'bsc-mainnet' });
     providerAddress = wallet.address;
   }
   return { client: escrowClient, provider: providerAddress };

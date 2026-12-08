@@ -1,5 +1,6 @@
 import { TABLE } from './clients';
 import { getTask } from './store';
+import { chainNetwork } from './clients';
 import { CORS, receiptUrl } from './rpc';
 
 // Public task receipt (GET /a2a/tasks/{id}): the resolvable deliverable —
@@ -18,7 +19,7 @@ export async function handleReceipt(taskId: string) {
     body: JSON.stringify({
       ...task,
       team: task.teamId ?? 'dev-crew',
-      network: 'bsc-testnet',
+      network: chainNetwork(),
       receiptUrl: receiptUrl(task.taskId),
     }),
   };

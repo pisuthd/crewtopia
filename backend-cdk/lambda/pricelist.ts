@@ -139,7 +139,7 @@ export interface Quote {
   displayName: string;
   model: 'rental';
   currency: 'U';
-  network: 'bsc-testnet';
+  network: string;
   rateUPerHour: string;
   chunkSeconds: number;
   chunkU: string;
@@ -211,7 +211,7 @@ export function buildQuote(brief: string, budgetU?: unknown, minutesOverride?: n
     displayName: team.display,
     model: 'rental',
     currency: 'U',
-    network: 'bsc-testnet',
+    network: process.env.CHAIN_NETWORK ?? 'bsc-testnet',
     rateUPerHour: team.rateUPerHour,
     chunkSeconds: CHUNK_SECONDS,
     chunkU: weiToU(chunkWei),

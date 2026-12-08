@@ -93,7 +93,7 @@ export const CHAINS: Record<ChainKey, ChainConfig> = {
       commerce: '0xea4daa3100a767e86fded867729ae7446476eba6',
       uToken: '0xcE24439F2D9C6a2289F741120FE202248B666666',
       agentRegistry: '0x8004A169FB4a3325136EB29fA0ceB6D2e539a432',
-      reputation: null,
+      reputation: '0x8004BAa17C55a88189AE136b182e5fdA19dE9b63',
     },
     agentIds: {
       'dev-crew': 422691,

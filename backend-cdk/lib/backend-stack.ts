@@ -112,6 +112,9 @@ export class CrewtopiaBackendStack extends cdk.Stack {
     a2aFn.addEnvironment('ESCROW_PRIVATE_KEY', escrowKey);
     a2aFn.addEnvironment('ESCROW_WALLET_PASSWORD', escrowPw);
     a2aFn.addEnvironment('HOME', '/tmp'); // SDK keystore writes, if any, stay ephemeral
+    // Chain the escrow SDK speaks (testnet until the mainnet launch review).
+    const chainNetwork = process.env.CHAIN_NETWORK ?? 'bsc-testnet';
+    a2aFn.addEnvironment('CHAIN_NETWORK', chainNetwork);
 
     const api = new apigateway.LambdaRestApi(this, 'CrewtopiaApi', {
       handler: fallbackFn,
@@ -208,6 +211,7 @@ export class CrewtopiaBackendStack extends cdk.Stack {
     );
     appFn.addEnvironment('PROFILES_TABLE', profilesTable.tableName);
     appFn.addEnvironment('TASKS_TABLE', tasksTable.tableName);
+    appFn.addEnvironment('CHAIN_NETWORK', process.env.CHAIN_NETWORK ?? 'bsc-testnet');
     feedbackTable.grantReadWriteData(appFn);
     appFn.addEnvironment('FEEDBACK_TABLE', feedbackTable.tableName);
     appFn.addEnvironment('SANDBOX_TABLE', sandboxTable.tableName);

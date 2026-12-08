@@ -14,8 +14,8 @@ Testnet (97) stays the default until Phase 5 signs off. Nothing here breaks test
 - [x] Confirm on BSC mainnet (56) — addresses from bnbagent-sdk backup, verified onchain:
   - [x] Commerce kernel 0xea4daa3100a767e86fded8677476476eba6 (has code)
   - [x] U (United Stables) 0xcE24439F2D9C6a2289F741120FE202248B666666 (read off Commerce.paymentToken())
-  - [ ] Ledger contract (`contracts/`) — deploy + verify
-  - [ ] Reputation registry address (replaces `0x8004B6…`)
+  - [ ] Ledger contract — NOT NEEDED (dropped 2026-12-08; CrewtopiaLedger is new-repo telemetry, old stack settles without it)
+  - [x] Reputation registry `0x8004BAa17C55a88189AE136b182e5fdA19dE9b63` (official ERC-8004 deployment, verified HAS-CODE onchain 2026-12-08; ignore BRC8004's separate `0x1786…` contracts)
   - [ ] Agent ID registry `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F` (exists)
 - [x] Re-registered 4 agents on mainnet: dev 422691 / voice 422692 / image 422693 / video 422694 (owner 0x6De1…, self-paid gas; .agent-ids.json now per-network)
 - [ ] Backend `.env` → Secrets Manager for mainnet escrow key (see `bin/backend-cdk.ts` TODO) — SKIPPED for now (deferred past launch)
