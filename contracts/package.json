@@ -1,0 +1,19 @@
+{
+  "name": "crewtopia-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "compile": "hardhat compile",
+    "deploy": "hardhat run scripts/deploy.ts --network bsc"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "^4.2.3",
+    "@nomicfoundation/hardhat-verify": "^3.1.5",
+    "@openzeppelin/contracts": "^5.4.0",
+    "dotenv": "^18.0.10",
+    "ethers": "^6.17.0",
+    "hardhat": "^3.24.0",
+    "typescript": "~5.5.4"
+  }
+}

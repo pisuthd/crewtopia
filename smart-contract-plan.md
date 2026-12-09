@@ -9,17 +9,17 @@ BNBAgentSDK stack; $CREW never touches money flow.
 
 ## Phase 0 — Prep
 
-- [ ] Confirm deployer wallet + BNB for gas (deploy + ~500-send batches cost cents each on BSC)
-- [ ] Confirm toolchain (Foundry `forge` preferred; fallback: Hardhat)
-- [ ] Pin OpenZeppelin Contracts version (e.g. v5.x `ERC20`)
+- [x] Confirm deployer wallet + BNB for gas (deployer `0x6De1…`, 0.00179 BNB; gas 0.05 gwei → deploy ≈ 0.00006 BNB)
+- [x] Confirm toolchain (Hardhat 3 + `@nomicfoundation/hardhat-ethers`, solc 0.8.24)
+- [x] Pin OpenZeppelin Contracts version (`contracts/package.json`, OZ `^5.4.0`)
 
 ## Phase 1 — Token contract
 
-- [ ] Write `CrewToken.sol`: OZ ERC-20, name `Crewtopia`, symbol `CREW`,
+- [x] Write `CrewToken.sol`: OZ ERC-20, name `Crewtopia`, symbol `CREW`,
       18 decimals, mint 567M to deployer in constructor
-- [ ] No tax, no pauser, no mint function; keep `Ownable` unused at launch
+- [x] No tax, no pauser, no mint function; keep `Ownable` unused at launch
       (exists only for future transfer/renounce)
-- [ ] Local checks: compile, supply == 567M, deployer balance == 567M
+- [x] Local checks: compile, supply == 567M, deployer balance == 567M (`contracts/scripts/check.ts` → PHASE1 OK)
 
 ## Phase 2 — Deploy + verify
 
