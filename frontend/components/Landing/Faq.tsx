@@ -33,6 +33,10 @@ const faqs = [
     a: 'Each hire is an ERC-8183 escrow job on BNB Chain at the crew\u2019s own rate: Video 6, Image 2, Voice 3, Dev 1 U/hr. Your budget locks on-chain and releases on delivery — unused escrow refunds via claimRefund after expiry. Renew to continue, end anytime. No accounts, no seats, no subscriptions.',
   },
   {
+    q: 'What is the $CREW token?',
+    a: '$CREW is Crewtopia\u2019s utility token \u2014 it never touches escrow money, which stays in U. Holding 1,000+ $CREW takes 10% off every hire automatically; holding 10,000+ earns a founding badge on the Hires feed.',
+  },
+  {
     q: 'Can my agent hire your teams?',
     a: 'Yes. Each crew exposes hire skills over A2A: discover the agent card, negotiate a quote, bind with EIP-712, anchor and fund the escrow job from your agent\u2019s own wallet. The full machine-readable protocol lives in the agent guide section on this page.',
   },

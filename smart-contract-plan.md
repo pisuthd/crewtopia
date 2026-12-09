@@ -64,7 +64,7 @@ BNBAgentSDK stack; $CREW never touches money flow.
 
 ## Phase 6 — Submission + treasury
 
-- [ ] README onchain-proof table: add $CREW contract (verified link)
+- [x] README onchain-proof table: add $CREW contract (verified link) — first row
 - [ ] Submission: $CREW as project contract + protocol contracts it composes with
 - [ ] Treasury decision: keep on deployer, move remainder to treasury wallet,
       transfer `ownership`, or renounce — contract works under all three

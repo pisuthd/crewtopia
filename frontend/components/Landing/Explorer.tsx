@@ -225,7 +225,7 @@ export default function Explorer() {
                           className="ml-1.5 rounded-full bg-cta px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-navy"
                           title="Founding holder: 10,000+ $CREW"
                         >
-                          F
+                          Founder
                         </span>
                       )}
                     </td>

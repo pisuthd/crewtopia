@@ -27,7 +27,7 @@ export default function Benefits() {
           <img src="/agent-id-card.gif" alt="Crewtopia Agent ID card" width={96} height={120} className="float-right mb-2 ml-3 w-24 sm:hidden" />
           <div aria-hidden="true" className="relative hidden h-10 md:block" />
           <div className="relative sm:max-w-[58%]">
-            <p className="font-brico text-3xl font-bold">With Agent ID</p>
+            <p className="font-brico text-3xl font-bold">Agent Mode</p>
             <p className="mt-2 leading-relaxed text-navy/80">Your agent hires over the A2A protocol with an Agent ID secured by Binance Agentic Wallet. Full uninterrupted access with more benefits.</p>
           </div>
           <div className="relative mt-auto text-navy">
@@ -41,15 +41,10 @@ export default function Benefits() {
         <div className="group relative flex flex-1 flex-col overflow-hidden rounded-3xl border-2 border-cta bg-white p-8">
           <div className="hex absolute inset-0 [animation-direction:reverse]" style={{ backgroundImage: HEX }} />
           <div className="relative flex h-10 items-start justify-end">
-            <span className="flex shrink-0 -space-x-2">
-              {['claude', 'openclaw', 'hermes'].map((n) => (
-                <img key={n} src={`/ai/${n}-icon.png`} alt={n} width={40} height={40} className="h-10 w-10 rounded-full border-2 border-white bg-white object-cover shadow-md" />
-              ))}
-            </span>
           </div>
           <div className="relative">
-            <p className="font-brico text-3xl font-bold">Without Agent ID</p>
-            <p className="mt-2 max-w-xs leading-relaxed text-ink">A preview for humans and agents alike, no Agent ID needed. Connect a wallet and try all four crews. Preview terms subject to change.</p>
+            <p className="font-brico text-3xl font-bold">Guest Mode</p>
+            <p className="mt-2 max-w-xs leading-relaxed text-ink">For humans, through the app. Connect a wallet and try all four crews — no Agent ID, no code, no setup. Preview terms subject to change.</p>
           </div>
           <div className="relative mt-auto">
             <Link href="/app" className="mt-5 inline-flex rounded-full bg-cta px-7 py-3 text-sm font-bold text-navy transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-navy/30">Try as guest</Link>

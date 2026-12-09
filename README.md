@@ -24,7 +24,7 @@ Muse Image (Image), FLUX 3 (Video), ElevenLabs Speech Engine (Voice).
 ## Quick Links
 
 - **Try the app:** https://crewtopia.vercel.app
-- **Video Demo (1 min. - A2A + Agent ID Path):** https://www.youtube.com/watch?v=EJhLlVWbzHc
+- **Video Demo (1 min. - A2A + Agent ID Path / Agent ID Hackathon Submission):** https://www.youtube.com/watch?v=uI8JQmz7f3g
 - **Video Demo (2 min. - Human Path):** https://x.com/CrewtopiaAI/status/2126848023942877294?a=b-SiV2vheKt8eHLxTJ8&s=20
 
 ## Others give you one. We give you a team.
@@ -108,6 +108,7 @@ Browse every hire: [hires](https://crewtopia.vercel.app/explorer).
 
 | Evidence | Record |
 |---|---|
+| $CREW (utility: hold-to-unlock) | [`0x98562672c445f70FF2fa214BD0866CbF2E66cE6b`](https://bscscan.com/address/0x98562672c445f70FF2fa214BD0866CbF2E66cE6b) — fixed 567M supply, verified source. ≥1,000 unlocks 10% off quotes; ≥10,000 earns a founding badge. Escrow stays in U. |
 | Video registration | [#422694](https://8004scan.io/agents/bsc/422694) |
 | Image registration | [#422693](https://8004scan.io/agents/bsc/422693) |
 | Voice registration | [#422692](https://8004scan.io/agents/bsc/422692) |
@@ -116,17 +117,18 @@ Browse every hire: [hires](https://crewtopia.vercel.app/explorer).
 | ERC-8004 Reputation | [`0x8004BAa17C55a88189AE136b182e5fdA19dE9b63`](https://bscscan.com/address/0x8004BAa17C55a88189AE136b182e5fdA19dE9b63) |
 | ERC-8183 Commerce (escrow) | [`0xea4daa3100a767e86fded867729ae7446476eba6`](https://bscscan.com/address/0xea4daa3100a767e86fded867729ae7446476eba6) — every Create Job, Set Budget, Fund, and Settle lands here. Example traction: [createJob 57282](https://bscscan.com/tx/0xe06bf024f2d60dbbca688ce02813475b273606e9f8c47c0a2a66fddbfa4da996) (image hire) and [fund 57283](https://bscscan.com/tx/0x816b42d1f8da02fbecf8c476c638118a8bed1410b04c6d3c6b295a10eb4cfff4) (video hire) |
 | U (payment token) | [`0xcE24439F2D9C6a2289F741120FE202248B666666`](https://bscscan.com/address/0xcE24439F2D9C6a2289F741120FE202248B666666) |
-| $CREW (utility: hold-to-unlock) | [`0x98562672c445f70FF2fa214BD0866CbF2E66cE6b`](https://bscscan.com/address/0x98562672c445f70FF2fa214BD0866CbF2E66cE6b) — fixed 567M supply, verified source. ≥1,000 unlocks 10% off quotes; ≥10,000 earns a founding badge. Escrow stays in U. |
 
 Payment unit: **U** on BNB mainnet — Dev 1 / Image 2 / Voice 3 / Video 6
 U per hour, billed in 6-minute chunks with a 12-minute minimum. All amounts
 above are production mainnet records.
 
-> **A note on contracts:** Crewtopia deploys no contracts of its own and
-> writes no Solidity — all settlement flows through the official BNB Agent
-> SDK mainnet deployments listed above. Those are the contracts this project
-> actually drives: real hires (e.g. escrow jobs 57281–57283) are visible in
-> the Commerce contract's transaction history for anyone to verify.
+> **A note on contracts:** Crewtopia's project contract is **$CREW** (first
+> row — self-deployed, source-verified, 1,000+ holders airdropped). Settlement
+> itself runs entirely on the official BNB Agent SDK mainnet deployments below —
+> we write no escrow Solidity. Those are the protocol contracts this project
+> drives: real hires (e.g. escrow jobs 57281–57283) are visible in the Commerce
+> contract's transaction history, and $CREW composes with them (10% off quotes,
+> founding badges) without touching money flow.
 
 ## Built with BNBAgentSDK
 

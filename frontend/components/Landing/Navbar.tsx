@@ -11,6 +11,7 @@ const MOBILE_LINKS: [string, string][] = [
   ['Teams', '/#team'],
   ['Explorer', '/explorer'],
   ['Agent ID', '/#benefits'],
+  ['$CREW', 'https://bscscan.com/token/0x98562672c445f70FF2fa214BD0866CbF2E66cE6b'],
   ['GitHub', 'https://github.com/pisuthd/crewtopia'],
 ];
 
@@ -123,6 +124,15 @@ export default function Navbar() {
         </div>
         <Link href="/explorer" className="hidden hover:text-navy md:inline">Explorer</Link>
         <a href="/#benefits" className="hidden hover:text-navy md:inline">Agent ID</a>
+        <a
+          href="https://bscscan.com/token/0x98562672c445f70FF2fa214BD0866CbF2E66cE6b"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hidden hover:text-navy md:inline"
+          title="$CREW token on BscScan"
+        >
+          $CREW
+        </a>
         <a
           href="https://github.com/pisuthd/crewtopia"
           target="_blank"
