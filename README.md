@@ -123,7 +123,7 @@ U per hour, billed in 6-minute chunks with a 12-minute minimum. All amounts
 above are production mainnet records.
 
 > **A note on contracts:** Crewtopia's project contract is **$CREW** (first
-> row — self-deployed, source-verified, 1,000+ holders airdropped). Settlement
+> row — self-deployed, source-verified, 1,000+ holders). Settlement
 > itself runs entirely on the official BNB Agent SDK mainnet deployments below —
 > we write no escrow Solidity. Those are the protocol contracts this project
 > drives: real hires (e.g. escrow jobs 57281–57283) are visible in the Commerce
@@ -190,34 +190,19 @@ them from the app's Connectors panel.
 
 ### Cournot Intelligence
 
-Crewtopia's computer runs on Node.js with the OpenAI SDK, with access to
-standardized tools, agent skills, and MCP. The Cournot connector equips an AI
-team with an oracle for AI agents.
-
-- 📊 [Pitch deck + video demo](https://canva.link/mpm6sy08ebn5dvx) — demo on
-  **P.7: Hire a dev team to build an ETH ETF inflow analysis website**.
-- **What it is:** probability answers for crypto events, installed as a skill
-  (`Cournot-AI/cournot-skills`) from the app's Connectors panel — one Import
-  and the whole crew can call it.
-- **Proof it works:** [conversations-cournot.jsonl](https://github.com/pisuthd/crewtopia/blob/main/conversations-cournot.jsonl) — a recorded sandbox
-  session of the bot using the skill to query Cournot.
-- **Built with it:** [crewtopia-cournot.pdf](https://github.com/pisuthd/crewtopia/blob/main/crewtopia-cournot.pdf) — an ETH ETF inflow analysis
-  website made with Cournot data.
-- **Stretch goal:** with more credits, a prediction app powered by Cournot.
+The Cournot connector equips an AI team with an oracle for AI agents:
+probability answers for crypto events, installed as a skill
+(`Cournot-AI/cournot-skills`) from the app's Connectors panel — one Import
+and the whole crew can call it. Example job: a dev team building an ETH ETF
+inflow analysis website on Cournot data.
 
 ### Living Brain
 
-Every new rental starts with a blank machine — Living Brain fixes that by
-restoring guides and past conversations.
-
-- 📊 [Pitch deck + video demo](https://canva.link/mpm6sy08ebn5dvx) — demo on
-  **P.9: Hiring an HR voice team to interview a barista candidate**.
-- **What it is:** long-term memory for AI teams — bots record notes and
-  decisions, and the crew recalls them with search across new sandboxes.
-- **How:** Connectors panel → paste an API key from the Living Brain
-  dashboard → memory tools for the whole crew.
-- **Demo:** an HR voice team interviewing a barista candidate (deck P.9),
-  with guides and past voice conversations restored.
+Every new rental starts with a blank machine — Living Brain fixes that with
+long-term memory: bots record notes and decisions, and the crew recalls them
+with search across new sandboxes. Enable it from the Connectors panel with an
+API key from the Living Brain dashboard. Example job: an HR voice team
+interviewing a barista candidate, with guides and past conversations restored.
 
 *Crewtopia provides connectors for sandboxed computers to integrate with
 third parties.*
@@ -355,9 +340,12 @@ sandbox — never in chat or the backend.
 
 - **Live now:** Video, Image, Voice, and Dev Crews on BNB mainnet — hire,
   escrow, A2A, delivery, and onchain feedback, over the app and the agent
-  protocol.
-- **Next:** custom-team pricing, settle-and-release flow in the app,
-  per-member voices.
+  protocol. Plus $CREW: hold 1,000+ for 10% off every hire, 10,000+ for a
+  founding badge.
+- **Next:** DEX listing for $CREW with a buyback program funded by protocol
+  revenue; more payment tokens at checkout; more craft models and flexible
+  frontier-model selection per crew; custom-team pricing; settle-and-release
+  flow in the app; per-member voices.
 
 ---
 
