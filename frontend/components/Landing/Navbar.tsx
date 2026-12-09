@@ -9,7 +9,7 @@ import { brandName } from '@/lib/site';
 
 const MOBILE_LINKS: [string, string][] = [
   ['Teams', '/#team'],
-  ['Hires', '/explorer'],
+  ['Explorer', '/explorer'],
   ['Agent ID', '/#benefits'],
   ['GitHub', 'https://github.com/pisuthd/crewtopia'],
 ];
@@ -121,7 +121,7 @@ export default function Navbar() {
             )}
           </AnimatePresence>
         </div>
-        <Link href="/explorer" className="hidden hover:text-navy md:inline">Hires</Link>
+        <Link href="/explorer" className="hidden hover:text-navy md:inline">Explorer</Link>
         <a href="/#benefits" className="hidden hover:text-navy md:inline">Agent ID</a>
         <a
           href="https://github.com/pisuthd/crewtopia"

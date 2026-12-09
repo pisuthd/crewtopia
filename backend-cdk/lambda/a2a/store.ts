@@ -83,6 +83,16 @@ async function reverseResolveHandle(wallet: string): Promise<string | null> {
   return handle;
 }
 
+/** Exported for the Agent ID hire gate: buyer's handle or null. Lookup
+ * failures fail OPEN (null) — a SPACE ID outage must not brick hiring. */
+export async function buyerAgentHandle(buyer: string): Promise<string | null> {
+  try {
+    return await reverseResolveHandle(buyer);
+  } catch {
+    return null;
+  }
+}
+
 export async function listRecentHires(limit = 20): Promise<{ hires: HireRow[]; total: number }> {
   const found = await ddb.send(new ScanCommand({ TableName: TABLE }));
   const items = ((found.Items ?? []) as StoredTask[]).filter(
@@ -240,6 +250,24 @@ export async function findSubmittedByContext(contextId: string): Promise<StoredT
   return candidate && candidate.status === 'submitted' && !candidate.jobId ? candidate : null;
 }
 
+/** Agent ID gate: is it on? Explicit env wins; otherwise on for mainnet,
+ * off for testnet (script wallets there have no Agent ID). */
+export function agentIdGateEnabled(): boolean {
+  const raw = (process.env.REQUIRE_AGENT_ID ?? '').toLowerCase().trim();
+  if (raw === 'true' || raw === '1') return true;
+  if (raw === 'false' || raw === '0') return false;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { chainNetwork } = require('./clients') as { chainNetwork: () => string };
+    return chainNetwork() === 'bsc-mainnet';
+  } catch {
+    return false;
+  }
+}
+
+/** Resolve the buyer's Agent ID handle, or null (none registered). Exported
+ * for the hire gate. Lookup failures fail OPEN (null) — a SPACE ID outage
+ * must not brick hiring; 404s are cached, errors are not. */
 /** Any active rental for a buyer (one-team gate): working or funding,
  * regardless of VM state — closes the double-accept race while booting. */
 export async function findActiveRentalByBuyer(buyer: string): Promise<StoredTask | null> {

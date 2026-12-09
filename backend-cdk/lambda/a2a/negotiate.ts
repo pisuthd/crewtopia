@@ -31,7 +31,18 @@ export async function handleNegotiate(id: unknown, message: any, data: any) {
       return rpcError(id, -32602, 'buyerSig is not a valid EIP-191 signature');
     }
   }
-  // Multi-team: wire `teamId` (static registry or owner-scoped custom team).
+  // Agent ID gate (early signal — accept enforces): a bound A2A buyer
+  // wallet must hold a Binance Agent ID. Unbound browsing stays open.
+  if (buyer) {
+    try {
+      const { agentIdGateEnabled, buyerAgentHandle } = await import('./store');
+      if (agentIdGateEnabled() && !(await buyerAgentHandle(buyer).catch(() => 'unknown'))) {
+        return rpcError(id, -32602, 'A2A hiring requires a Binance Agent ID on the buyer wallet — register a handle for this wallet, then negotiate again');
+      }
+    } catch {
+      // Gate infra failed — fail open, hiring must survive.
+    }
+  }
   // Unknown ids fail fast; not-yet-rentable teams (studio) fail with status.
   // Custom teams need a bound wallet — the owner must match the creator.
   let team: TeamDef;

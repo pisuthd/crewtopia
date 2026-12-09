@@ -54,13 +54,29 @@ export async function verifyBinding(data: any): Promise<string> {
   return recovered;
 }
 
-/** Shared pre-chain gates (binding match, explicit minutes, one team). */
+/** Shared pre-chain gates (binding match, explicit minutes, one team, Agent ID). */
 async function checkGates(
   task: StoredTask,
   buyer: string,
 ): Promise<string | null> {
   const taskId = task.taskId;
   const renewing = !!task.pendingRenewal;
+  // Agent ID gate (A2A path only — app guest hires stay open): the buyer
+  // wallet must hold a Binance Agent ID. Toggle with REQUIRE_AGENT_ID
+  // (default: on for mainnet, off for testnet).
+  if (!task.viaEmber) {
+    try {
+      const { agentIdGateEnabled, buyerAgentHandle } = await import('./store');
+      if (agentIdGateEnabled()) {
+        const handle = await buyerAgentHandle(buyer).catch(() => null);
+        if (!handle) {
+          return 'A2A hiring requires a Binance Agent ID on the buyer wallet — register a handle for this wallet, then re-accept';
+        }
+      }
+    } catch {
+      // Gate infra failed — fail open, hiring must survive.
+    }
+  }
   if (!renewing && (task.status !== 'submitted' || !task.quote)) {
     return `Task ${taskId} is ${task.status} — only submitted tasks with a quote can be accepted`;
   }

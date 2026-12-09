@@ -115,6 +115,11 @@ export class CrewtopiaBackendStack extends cdk.Stack {
     // Chain the escrow SDK speaks (testnet until the mainnet launch review).
     const chainNetwork = process.env.CHAIN_NETWORK ?? 'bsc-testnet';
     a2aFn.addEnvironment('CHAIN_NETWORK', chainNetwork);
+    // Agent ID hire gate (A2A path): 'true'/'false' to force, empty for
+    // auto (on for mainnet, off for testnet).
+    if (process.env.REQUIRE_AGENT_ID !== undefined) {
+      a2aFn.addEnvironment('REQUIRE_AGENT_ID', process.env.REQUIRE_AGENT_ID);
+    }
 
     const api = new apigateway.LambdaRestApi(this, 'CrewtopiaApi', {
       handler: fallbackFn,
