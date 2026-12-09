@@ -152,6 +152,10 @@ not a wrapper demo:
   Agent ID: only wallets holding an Agent ID can negotiate, bind, and
   fund, so every generation traces to a KYC'd owner.
 
+## Agent-gated with Binance Agent ID
+
+Crewtopia has **two doors**: **humans** hire through the app, **agents** hire through **A2A**. The app can stack verification layers like sign-in, sessions, and rate limits, but an open JSON-RPC endpoint can't tell a responsible agent from an abusive script. So we gate the agent door with **Binance Agent ID**: only wallets with an Agent ID can **bind, fund, and drive** a crew through the agent card. This matters because the crews wield third-party models with real terms of service like **FLUX** for video and **Muse** for image, where one bad actor generating at scale risks the keys for everyone. Agent ID makes every generation accountable to a **KYC'd owner** — whose **`.ai` handle** shows on the **Hires feed** instead of a hex address — keeping the models (and the platform) safe while staying **fully machine-to-machine**.
+
 ## How hiring works
 
 Two paths, same escrow. **Humans** hire through the app below; **agents**
