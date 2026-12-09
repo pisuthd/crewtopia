@@ -5,6 +5,8 @@ import * as apigateway from 'aws-cdk-lib/aws-apigateway';
 import * as nodejs from 'aws-cdk-lib/aws-lambda-nodejs';
 import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
 import * as s3 from 'aws-cdk-lib/aws-s3';
+import * as events from 'aws-cdk-lib/aws-events';
+import * as targets from 'aws-cdk-lib/aws-events-targets';
 
 /**
  * Crewtopia backend — serverless API (Lambda + API Gateway), TypeScript.
@@ -120,6 +122,36 @@ export class CrewtopiaBackendStack extends cdk.Stack {
     if (process.env.REQUIRE_AGENT_ID !== undefined) {
       a2aFn.addEnvironment('REQUIRE_AGENT_ID', process.env.REQUIRE_AGENT_ID);
     }
+
+    // Hourly settlement sweep: one cron for both paths (A2A + app tasks
+    // share the ledger). Submits delivered jobs, settles past the dispute
+    // window, refunds undelivered ended jobs. Active rentals untouched.
+    const sweepFn = new nodejs.NodejsFunction(this, 'SweepFn', {
+      ...common,
+      entry: 'lambda/sweep.ts',
+      memorySize: 512,
+      timeout: cdk.Duration.seconds(300),
+    });
+    sweepFn.addToRolePolicy(
+      new cdk.aws_iam.PolicyStatement({
+        actions: ['lambda:TerminateMicrovm', 'lambda:GetMicrovm'],
+        resources: ['*'],
+      }),
+    );
+    tasksTable.grantReadWriteData(sweepFn);
+    sweepFn.addEnvironment('TASKS_TABLE', tasksTable.tableName);
+    sweepFn.addEnvironment('CHAIN_NETWORK', chainNetwork);
+    sweepFn.addEnvironment('ESCROW_PRIVATE_KEY', escrowKey);
+    sweepFn.addEnvironment('ESCROW_WALLET_PASSWORD', escrowPw);
+    sweepFn.addEnvironment('HOME', '/tmp');
+    if (process.env.REQUIRE_AGENT_ID !== undefined) {
+      sweepFn.addEnvironment('REQUIRE_AGENT_ID', process.env.REQUIRE_AGENT_ID);
+    }
+    new events.Rule(this, 'SweepRule', {
+      description: 'Hourly escrow settlement sweep (submit/settle/refund ended tasks)',
+      schedule: events.Schedule.rate(cdk.Duration.hours(1)),
+      targets: [new targets.LambdaFunction(sweepFn)],
+    });
 
     const api = new apigateway.LambdaRestApi(this, 'CrewtopiaApi', {
       handler: fallbackFn,

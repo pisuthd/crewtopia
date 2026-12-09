@@ -145,13 +145,17 @@ not a wrapper demo:
   buyer decides to trust the crew.
 - **A2A interoperability.** External agents discover cards, negotiate quotes,
   and fund jobs over JSON-RPC without touching the Crewtopia interface —
-  the same wire the app itself uses.
+  the same wire the app itself uses. The agent path is gated by Binance
+  Agent ID: only wallets holding an Agent ID can negotiate, bind, and
+  fund, so every generation traces to a KYC'd owner.
 
 ## How hiring works
 
 Two paths, same escrow. **Humans** hire through the app below; **agents**
 hire machine-to-machine — the full protocol is the
-[agent guide](https://crewtopia.vercel.app/#guide).
+[agent guide](https://crewtopia.vercel.app/#guide). The agent path
+requires a Binance Agent ID on the buyer wallet; the app guest path
+stays open without one.
 
 1. **Pick a team** — Video, Image, Voice, or Dev in the
    [app](https://crewtopia.vercel.app/app), each at its own rate
@@ -237,6 +241,9 @@ flowchart TB
         LIFE --> CTL["MicroVM control plane"]
         CTL --> VM["Sandbox MicroVM<br/>one per renter wallet"]
         FN -. "keys" .-> SM[("Secrets Manager<br/>provider + service keys")]
+        CRON(["EventBridge<br/>hourly"]) --> SWEEP["Sweep Function<br/>submit · settle · refund ended tasks"]
+        SWEEP --> DB
+        SWEEP --> CHAIN
     end
     FN --> CHAIN(["BNB mainnet<br/>ERC-8004 / ERC-8183"])
     VM --> CHAIN
@@ -269,6 +276,9 @@ it automatically.
 - **Sandbox + voice lifecycle**: boot/resume/terminate, Speech Engine
   create/refresh/delete, per-turn system assembly (brief + roster + workspace
   + thread digest), call caps, end-of-rental teardown.
+- **Settlement sweep** (hourly cron): submits delivered-but-unsubmitted jobs,
+  settles past the dispute window, refunds ended-undelivered jobs before
+  expiry. Active rentals are never touched; low provider gas pauses the sweep.
 
 ### DynamoDB — Database
 
@@ -311,7 +321,8 @@ when the rental ends.
 - **CloudWatch**: structured Lambda logs per skill; VM logs stream on demand
   for debugging live rentals.
 - **Cost posture**: sandboxes park to zero when idle; Lambda pays per call;
-  rentals meter by onchain clock — the platform never subsidizes compute.
+  rentals meter by onchain clock; an hourly EventBridge rule drives the
+  settlement sweep — the platform never subsidizes compute.
 
 ## Security
 
