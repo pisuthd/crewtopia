@@ -202,6 +202,12 @@ export async function handleAccept(id: unknown, data: any) {
   } catch (e) {
     return rpcError(id, -32602, e instanceof Error ? e.message : 'binding failed');
   }
+  // $CREW holder discount (covers quotes negotiated unbound, bound only now).
+  if (task.quote && !task.quote.crewDiscount) {
+    const { applyCrewDiscount } = await import('../pricelist');
+    task.quote = await applyCrewDiscount(task.quote, buyer);
+    await putTask(task).catch(() => {});
+  }
   // Idempotent renewal replay: params already issued and job reported — the
   // buyer gets the existing job back.
   if (task.renewalJobId && task.buyer && task.buyer.toLowerCase() === buyer) {

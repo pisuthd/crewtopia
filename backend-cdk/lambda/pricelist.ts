@@ -152,6 +152,8 @@ export interface Quote {
   signed: false; // wallet-signed envelope lands in Phase 3
   /** How the quoted minutes were set — explicit user-confirmed time vs parsed/default. */
   minutesSource?: 'explicit' | 'parsed' | 'default';
+  /** True when the $CREW holder 10% discount was applied to totalU/totalWei. */
+  crewDiscount?: boolean;
   note: string;
 }
 
@@ -185,6 +187,49 @@ export function chunkWeiForRate(rateUPerHour: string): bigint {
   const chunk = rateWei / 10n;
   if (chunk <= 0n) throw new Error(`bad rate '${rateUPerHour}'`);
   return chunk;
+}
+
+/** $CREW utility: hold-to-unlock. Balances are mainnet-only. */
+export const CREW_TOKEN = '0x98562672c445f70FF2fa214BD0866CbF2E66cE6b';
+/** >= 1,000 $CREW in the buyer wallet → 10% off the quoted U total. */
+export const CREW_DISCOUNT_MIN = 1000n * 10n ** DECIMALS;
+/** >= 10,000 $CREW → founding badge on the hires feed. */
+export const CREW_FOUNDING_MIN = 10000n * 10n ** DECIMALS;
+/** 10% off, integer math (totalWei * 9 / 10). */
+const CREW_DISCOUNT_NUM = 9n;
+const CREW_DISCOUNT_DEN = 10n;
+
+/** $CREW balance of a wallet (mainnet only). Null = unknown/unsupported chain. */
+export async function crewBalanceOf(buyer: string): Promise<bigint | null> {
+  if (!/^0x[0-9a-fA-F]{40}$/.test(buyer)) return null;
+  if ((process.env.CHAIN_NETWORK ?? 'bsc-testnet') !== 'bsc-mainnet') return null;
+  try {
+    const { createPublicClient, http, parseAbi } = await import('viem');
+    const c = createPublicClient({ transport: http('https://bsc-dataseed.binance.org/') });
+    return (await c.readContract({
+      address: CREW_TOKEN,
+      abi: parseAbi(['function balanceOf(address) view returns (uint256)']),
+      functionName: 'balanceOf',
+      args: [buyer as `0x${string}`],
+    })) as bigint;
+  } catch {
+    return null; // fail open: RPC outage must not block quoting
+  }
+}
+
+/** Apply the $CREW holder discount to a quote (idempotent — skips if set). */
+export async function applyCrewDiscount(quote: Quote, buyer: string | null): Promise<Quote> {
+  if (!buyer || quote.crewDiscount) return quote;
+  const bal = await crewBalanceOf(buyer);
+  if (bal === null || bal < CREW_DISCOUNT_MIN) return quote;
+  const totalWei = (BigInt(quote.totalWei) * CREW_DISCOUNT_NUM) / CREW_DISCOUNT_DEN;
+  return {
+    ...quote,
+    crewDiscount: true,
+    totalU: weiToU(totalWei),
+    totalWei: totalWei.toString(),
+    note: quote.note + ' $CREW holder 10% off applied.',
+  };
 }
 
 /** Rental PM: duration → chunks (rounded up), capped by budgetU and MAX_CHUNKS.

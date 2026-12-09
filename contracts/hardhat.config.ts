@@ -16,6 +16,8 @@ const config: HardhatUserConfig = {
       chainType: "l1",
       url: "https://bsc-dataseed.binance.org/",
       chainId: 56,
+      // Deployer key via CREW_DEPLOYER_KEY env (contracts/.env, gitignored).
+      accounts: [configVariable("CREW_DEPLOYER_KEY")],
     },
   },
   verify: {

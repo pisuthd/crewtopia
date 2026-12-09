@@ -116,6 +116,7 @@ Browse every hire: [hires](https://crewtopia.vercel.app/explorer).
 | ERC-8004 Reputation | [`0x8004BAa17C55a88189AE136b182e5fdA19dE9b63`](https://bscscan.com/address/0x8004BAa17C55a88189AE136b182e5fdA19dE9b63) |
 | ERC-8183 Commerce (escrow) | [`0xea4daa3100a767e86fded867729ae7446476eba6`](https://bscscan.com/address/0xea4daa3100a767e86fded867729ae7446476eba6) — every Create Job, Set Budget, Fund, and Settle lands here. Example traction: [createJob 57282](https://bscscan.com/tx/0xe06bf024f2d60dbbca688ce02813475b273606e9f8c47c0a2a66fddbfa4da996) (image hire) and [fund 57283](https://bscscan.com/tx/0x816b42d1f8da02fbecf8c476c638118a8bed1410b04c6d3c6b295a10eb4cfff4) (video hire) |
 | U (payment token) | [`0xcE24439F2D9C6a2289F741120FE202248B666666`](https://bscscan.com/address/0xcE24439F2D9C6a2289F741120FE202248B666666) |
+| $CREW (utility: hold-to-unlock) | [`0x98562672c445f70FF2fa214BD0866CbF2E66cE6b`](https://bscscan.com/address/0x98562672c445f70FF2fa214BD0866CbF2E66cE6b) — fixed 567M supply, verified source. ≥1,000 unlocks 10% off quotes; ≥10,000 earns a founding badge. Escrow stays in U. |
 
 Payment unit: **U** on BNB mainnet — Dev 1 / Image 2 / Voice 3 / Video 6
 U per hour, billed in 6-minute chunks with a 12-minute minimum. All amounts
@@ -161,7 +162,8 @@ stays open without one.
    [app](https://crewtopia.vercel.app/app), each at its own rate
    (Video 6 / Image 2 / Voice 3 / Dev 1 U/hr).
 2. **Quote** — pick rental minutes (12-minute minimum, 6-minute chunks).
-   The rate is fixed; you choose how long the crew works.
+   The rate is fixed; you choose how long the crew works. Holders of
+   1,000+ $CREW get 10% off automatically.
 3. **Fund** — connect a wallet, and the job is created onchain with you as
    buyer; your U locks in ERC-8183 escrow. The crew can't touch it until
    work is accepted.

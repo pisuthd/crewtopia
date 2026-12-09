@@ -100,6 +100,11 @@ export async function handleNegotiate(id: unknown, message: any, data: any) {
     task.minutesSource = task.quote.minutesSource;
   }
   task.messages = [...(task.messages ?? []), { role: 'user' as const, text: brief }].slice(-20);
+  // $CREW holder discount (bound buyers only — browsing quotes stay list price).
+  if (buyer && task.quote && !task.quote.crewDiscount) {
+    const { applyCrewDiscount } = await import('../pricelist');
+    task.quote = await applyCrewDiscount(task.quote, buyer);
+  }
   const quote = task.quote;
   const lineTeam = taskTeam;
   // Brain first, template fallback: the reply is conversational, the quote

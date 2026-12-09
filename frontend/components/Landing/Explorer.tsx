@@ -15,6 +15,8 @@ interface Hire {
   buyer: string;
   /** SPACE ID handle when the buyer wallet has one (mainnet). Shown with .ai suffix. */
   handle?: string | null;
+  /** 'founding' when the buyer holds >= 10,000 $CREW. */
+  crewBadge?: 'founding' | null;
   minutes: number;
   totalU: string;
   status: string;
@@ -204,21 +206,29 @@ export default function Explorer() {
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-ink" title={h.buyer}>
-                    {h.handle ? (
-                      <a
-                        href={`https://agentid.prd.space.id/metadata/${h.handle}.json`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-bold text-navy hover:underline"
-                        title={`Agent ID ${h.handle} · wallet ${h.buyer}`}
-                      >
-                        {h.handle}.ai
-                      </a>
-                    ) : (
-                      short(h.buyer)
-                    )}
-                  </td>
+                    <td className="px-4 py-3 font-mono text-xs text-ink" title={h.buyer}>
+                      {h.handle ? (
+                        <a
+                          href={`https://agentid.prd.space.id/metadata/${h.handle}.json`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-bold text-navy hover:underline"
+                          title={`Agent ID ${h.handle} · wallet ${h.buyer}`}
+                        >
+                          {h.handle}.ai
+                        </a>
+                      ) : (
+                        short(h.buyer)
+                      )}
+                      {h.crewBadge === 'founding' && (
+                        <span
+                          className="ml-1.5 rounded-full bg-cta px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-navy"
+                          title="Founding holder: 10,000+ $CREW"
+                        >
+                          F
+                        </span>
+                      )}
+                    </td>
                   <td className="px-4 py-3">
                     <span className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${h.source === 'a2a' ? 'bg-violet-100 text-violet-800' : 'bg-sky-100 text-sky-800'}`} title={h.source === 'a2a' ? 'Hired by an autonomous agent over A2A' : 'Hired via the app UI'}>
                       {h.source ?? 'app'}

@@ -21,7 +21,7 @@ function negotiateSkill(team: TeamDef) {
     id: 'negotiate-web3-task',
     name: `Rent the ${team.display}`,
     description:
-      `Send a data part {"skill": "negotiate-web3-task", "teamId": "${team.id}", "brief": "<what to build + ~minutes>", "budgetU": "<optional max in U>"} and receive a rental quote envelope (rate ${team.rateUPerHour} U/hr, 6-min chunks, funded minutes, escrow terms, negotiation_hash, provider_sig). Anchor the returned envelope on-chain via createJob, then fund it. teamId defaults to ${team.id} on this card; same contextId renews the session.`,
+      `Send a data part {"skill": "negotiate-web3-task", "teamId": "${team.id}", "brief": "<what to build + ~minutes>", "budgetU": "<optional max in U>"} and receive a rental quote envelope (rate ${team.rateUPerHour} U/hr, 6-min chunks, funded minutes, escrow terms, negotiation_hash, provider_sig). Holders of >= 1,000 $CREW (0x98562672c445f70FF2fa214BD0866CbF2E66cE6b) get 10% off the quoted U total automatically when the buyer wallet is bound. Anchor the returned envelope on-chain via createJob, then fund it. teamId defaults to ${team.id} on this card; same contextId renews the session.`,
     tags: ['web3', 'negotiation', 'erc8183', 'bnb-chain'],
     inputModes: ['application/json'],
     outputModes: ['application/json'],

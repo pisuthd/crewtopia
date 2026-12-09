@@ -53,6 +53,8 @@ export interface HireRow {
   createdAt: string;
   /** Hiring surface: app UI vs headless A2A agent. */
   source: 'app' | 'a2a';
+  /** 'founding' when the buyer holds >= 10,000 $CREW (mainnet). */
+  crewBadge?: 'founding' | null;
 }
 
 /** SPACE ID reverse-resolution cache: handle lookups never change once
@@ -105,7 +107,7 @@ export async function listRecentHires(limit = 20): Promise<{ hires: HireRow[]; t
     items.slice(0, Math.max(1, Math.min(limit, 50))).map(async (t) => {
       const fallbackTeam = t.quote?.displayName ?? t.teamId ?? 'Dev Crew';
       const buyer = (t.buyer ?? '').toLowerCase();
-      const [teamOk, handle] = await Promise.all([
+      const [teamOk, handle, crewBadge] = await Promise.all([
         (async () => {
           try {
             return (await resolveTeamFor(t.teamId, t.buyer)).display;
@@ -114,6 +116,15 @@ export async function listRecentHires(limit = 20): Promise<{ hires: HireRow[]; t
           }
         })(),
         reverseResolveHandle(buyer).catch(() => null),
+        (async () => {
+          try {
+            const { crewBalanceOf, CREW_FOUNDING_MIN } = await import('../pricelist');
+            const bal = await crewBalanceOf(buyer);
+            return bal !== null && bal >= CREW_FOUNDING_MIN ? ('founding' as const) : null;
+          } catch {
+            return null;
+          }
+        })(),
       ]);
       return {
         taskId: t.taskId,
@@ -121,6 +132,7 @@ export async function listRecentHires(limit = 20): Promise<{ hires: HireRow[]; t
         teamId: t.teamId ?? 'dev-crew',
         buyer,
         handle,
+        crewBadge,
         minutes: Math.round((t.quote?.fundedSeconds ?? 0) / 60),
         totalU: t.quote?.totalU ?? '?',
         status: t.status,

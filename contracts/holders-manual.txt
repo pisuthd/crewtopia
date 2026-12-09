@@ -1,0 +1,4 @@
+# Manual holder list — one wallet address per line, # for comments.
+# The import script lowercases, dedupes, and keeps only wallets that
+# reverse-resolve to a Binance Agent ID handle.
+0x9D1778d1061a9c32cAdE754Ee8b4467c492524DA
